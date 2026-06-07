@@ -1,0 +1,2430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blood Healthcare System — Donor Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #C01522;
+  --red-dark: #8B0D18;
+  --red-light: #E8192A;
+  --red-faint: #FFF0F0;
+  --red-border: #FACACC;
+  --sidebar-bg: #1C0608;
+  --sidebar-active: #C01522;
+  --white: #FFFFFF;
+  --off-white: #FAFAFA;
+  --text: #111111;
+  --text-2: #555555;
+  --text-3: #999999;
+  --border: #EBEBEB;
+  --green: #0D9E5A;
+  --green-bg: #E8F8F0;
+  --amber: #D08B00;
+  --amber-bg: #FEF6E0;
+  --blue: #1753D4;
+  --blue-bg: #EBF0FF;
+  --purple-bg: #F3EEFF;
+  --purple: #7C3AED;
+  --shadow-sm: 0 1px 4px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 20px rgba(0,0,0,0.08);
+  --shadow-red: 0 8px 28px rgba(192,21,34,0.22);
+  --r: 14px;
+  --r-sm: 10px;
+  --sidebar-w: 230px;
+  --topbar-h: 62px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Space Grotesk', sans-serif;
+  background: #F5F5F5;
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--red-border); border-radius: 99px; }
+
+/* ══════════════════════════════
+   LAYOUT SHELL
+══════════════════════════════ */
+.shell { display: flex; min-height: 100vh; }
+
+/* ══════════════════════════════
+   SIDEBAR
+══════════════════════════════ */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--sidebar-bg);
+  position: fixed;
+  top: 0; left: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  z-index: 200;
+  transition: transform .28s cubic-bezier(.4,0,.2,1);
+}
+
+.sb-logo {
+  display: flex; align-items: center; gap: 10px;
+  padding: 22px 18px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.sb-logo-icon {
+  width: 34px; height: 34px;
+  background: var(--red);
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(192,21,34,.4);
+}
+.sb-logo-text { font-family: 'Sora', sans-serif; font-size: 13.5px; font-weight: 700; color: #fff; line-height: 1.25; }
+.sb-logo-text small { display: block; font-size: 10.5px; font-weight: 400; color: rgba(255,255,255,.38); margin-top: 1px; }
+
+.sb-nav { flex: 1; padding: 14px 10px; overflow-y: auto; }
+
+.sb-section { font-size: 9px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; color: rgba(255,255,255,.25); padding: 14px 10px 6px; }
+
+.sb-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: rgba(255,255,255,.5);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all .18s;
+  margin-bottom: 1px;
+  position: relative;
+  text-decoration: none;
+}
+.sb-item:hover { background: rgba(255,255,255,.06); color: rgba(255,255,255,.8); }
+.sb-item.active {
+  background: var(--red);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(192,21,34,.35);
+}
+.sb-item .ico { font-size: 15px; width: 18px; text-align: center; flex-shrink: 0; }
+.sb-badge {
+  margin-left: auto;
+  background: rgba(255,255,255,.15);
+  color: #fff;
+  font-size: 9.5px; font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 99px;
+}
+.sb-item.active .sb-badge { background: rgba(255,255,255,.25); }
+
+.sb-footer {
+  padding: 12px 10px 20px;
+  border-top: 1px solid rgba(255,255,255,.07);
+}
+.sb-user {
+  display: flex; align-items: center; gap: 9px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background .18s;
+}
+.sb-user:hover { background: rgba(255,255,255,.06); }
+.sb-avatar {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, var(--red), var(--red-dark));
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: #fff;
+  flex-shrink: 0;
+}
+.sb-user-name { font-size: 12.5px; font-weight: 600; color: #fff; }
+.sb-user-role { font-size: 10px; color: rgba(255,255,255,.35); margin-top: 1px; }
+
+/* ══════════════════════════════
+   MAIN AREA
+══════════════════════════════ */
+.main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+/* ─── TOPBAR ─── */
+.topbar {
+  height: var(--topbar-h);
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 28px;
+  position: sticky; top: 0; z-index: 100;
+}
+.topbar-l { display: flex; align-items: center; gap: 10px; }
+.hamburger {
+  display: none;
+  width: 36px; height: 36px;
+  background: var(--off-white);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  align-items: center; justify-content: center;
+  font-size: 18px; cursor: pointer;
+}
+.topbar-title { font-family: 'Sora', sans-serif; font-size: 17px; font-weight: 700; }
+.topbar-r { display: flex; align-items: center; gap: 10px; }
+.topbar-btn {
+  width: 36px; height: 36px;
+  background: var(--off-white);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; cursor: pointer;
+  position: relative;
+  transition: all .15s;
+}
+.topbar-btn:hover { border-color: var(--red); background: var(--red-faint); }
+.notif-pip {
+  position: absolute; top: 5px; right: 5px;
+  width: 7px; height: 7px;
+  background: var(--red-light);
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+}
+.blood-pill {
+  background: var(--red);
+  color: #fff;
+  font-family: 'Sora', sans-serif;
+  font-size: 12.5px; font-weight: 700;
+  padding: 5px 13px;
+  border-radius: 99px;
+  letter-spacing: .4px;
+  box-shadow: 0 3px 10px rgba(192,21,34,.3);
+}
+
+/* ─── PAGES ─── */
+.page { display: none; padding: 24px 28px 60px; }
+.page.active { display: block; animation: fadeUp .25s ease; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+
+/* ══════════════════════════════
+   REUSABLE COMPONENTS
+══════════════════════════════ */
+.card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.card-head {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.card-head h3 { font-family: 'Sora', sans-serif; font-size: 14.5px; font-weight: 700; }
+.card-link { font-size: 12px; font-weight: 600; color: var(--red); cursor: pointer; text-decoration: none; }
+.card-link:hover { text-decoration: underline; }
+.card-body { padding: 18px 20px; }
+
+.badge { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px; }
+.badge.ok { background: var(--green-bg); color: var(--green); }
+.badge.warn { background: var(--amber-bg); color: var(--amber); }
+.badge.info { background: var(--blue-bg); color: var(--blue); }
+.badge.red { background: #FFE4E6; color: var(--red); }
+.badge.done { background: #E0F2FE; color: #0369A1; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 16px;
+  border-radius: var(--r-sm);
+  font-size: 13px; font-weight: 700;
+  cursor: pointer; border: none;
+  font-family: 'Space Grotesk', sans-serif;
+  transition: all .18s;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn-red { background: var(--red); color: #fff; box-shadow: 0 3px 12px rgba(192,21,34,.25); }
+.btn-red:hover { background: var(--red-dark); box-shadow: var(--shadow-red); transform: translateY(-1px); }
+.btn-ghost { background: var(--off-white); color: var(--text-2); border: 1px solid var(--border); }
+.btn-ghost:hover { border-color: var(--red); color: var(--red); }
+.btn-white { background: #fff; color: var(--red); }
+.btn-white:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+.btn-outline-wh { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.28); }
+.btn-outline-wh:hover { background: rgba(255,255,255,.22); }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+
+/* Section heading */
+.sec-title { font-family: 'Sora', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 2px; }
+.sec-sub { font-size: 12.5px; color: var(--text-3); margin-bottom: 20px; }
+
+/* ══════════════════════════════
+   PAGE: DASHBOARD
+══════════════════════════════ */
+/* Hero Banner */
+.hero {
+  background: linear-gradient(120deg, #8B0D18 0%, #C01522 55%, #E8192A 100%);
+  border-radius: 18px;
+  padding: 26px 28px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  margin-bottom: 22px;
+  position: relative; overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; top: -50px; right: 200px;
+  width: 180px; height: 180px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.05);
+  pointer-events: none;
+}
+.hero::after {
+  content: '';
+  position: absolute; bottom: -70px; right: 80px;
+  width: 220px; height: 220px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.04);
+  pointer-events: none;
+}
+.hero-text { position: relative; z-index: 1; }
+.hero-text h2 { font-family: 'Sora', sans-serif; font-size: 22px; font-weight: 800; color: #fff; margin-bottom: 6px; line-height: 1.25; }
+.hero-text p { font-size: 13px; color: rgba(255,255,255,.75); max-width: 380px; line-height: 1.55; }
+.hero-actions { display: flex; gap: 9px; position: relative; z-index: 1; flex-shrink: 0; }
+
+/* Stats */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.stat {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 18px;
+  transition: transform .18s, box-shadow .18s;
+  position: relative; overflow: hidden;
+}
+.stat:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.stat-ico {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+  margin-bottom: 13px;
+}
+.stat-val { font-family: 'Sora', sans-serif; font-size: 30px; font-weight: 800; color: var(--text); line-height: 1; }
+.stat-lbl { font-size: 11.5px; color: var(--text-3); font-weight: 500; margin-top: 4px; }
+.stat-sub { display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; margin-top: 8px; }
+
+/* Dashboard grid */
+.dash-grid { display: grid; grid-template-columns: 1fr 340px; gap: 18px; }
+
+/* Activity list */
+.act-item {
+  display: flex; align-items: flex-start; gap: 11px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.act-item:last-child { border-bottom: none; padding-bottom: 0; }
+.act-ico {
+  width: 34px; height: 34px;
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.act-info { flex: 1; min-width: 0; }
+.act-title { font-size: 13px; font-weight: 600; }
+.act-sub { font-size: 11.5px; color: var(--text-3); margin-top: 2px; }
+.act-date { font-size: 10.5px; color: var(--text-3); font-family: monospace; white-space: nowrap; }
+
+/* Blood group card */
+.bgroup-card { text-align: center; padding: 22px 16px 18px; }
+.drop-wrap { position: relative; display: inline-block; margin-bottom: 12px; }
+.drop-shape {
+  width: 80px; height: 80px;
+  background: linear-gradient(155deg, var(--red-light), var(--red-dark));
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  box-shadow: 0 8px 28px rgba(192,21,34,.3);
+  margin: 0 auto;
+}
+.drop-label {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%) rotate(45deg);
+  font-family: 'Sora', sans-serif;
+  font-size: 21px; font-weight: 800;
+  color: #fff;
+}
+.bgroup-title { font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 600; color: var(--text); }
+.bgroup-sub { font-size: 11px; color: var(--text-3); margin-top: 3px; }
+.eligibility {
+  display: inline-flex; align-items: center; gap: 5px;
+  margin: 12px auto 0;
+  padding: 7px 14px;
+  border-radius: 99px;
+  font-size: 12.5px; font-weight: 700;
+}
+.eligibility.yes { background: var(--green-bg); color: var(--green); }
+.eligibility.no { background: var(--amber-bg); color: var(--amber); }
+.next-eligible {
+  margin: 10px 16px 0;
+  background: var(--red-faint);
+  border-radius: 9px;
+  padding: 9px 12px;
+  font-size: 12px; color: var(--red); font-weight: 500;
+  text-align: center;
+}
+
+/* Health mini */
+.h-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.h-row:last-child { border-bottom: none; }
+.h-key { font-size: 12px; color: var(--text-3); }
+.h-val { font-size: 13px; font-weight: 700; }
+
+/* Mini bar chart */
+.chart-bars { display: flex; align-items: flex-end; gap: 5px; height: 52px; margin: 12px 0 4px; }
+.bar {
+  flex: 1;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, var(--red-light), var(--red));
+  min-height: 3px;
+  transition: opacity .2s;
+  cursor: pointer;
+}
+.bar.off { opacity: .2; }
+.bar:hover { opacity: .8; }
+.chart-xlabels { display: flex; gap: 5px; }
+.chart-xlabels span { flex: 1; text-align: center; font-size: 8.5px; color: var(--text-3); }
+
+/* ══════════════════════════════
+   PAGE: HEALTH RECORDS
+══════════════════════════════ */
+.health-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+.hmetric {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 18px;
+  position: relative; overflow: hidden;
+}
+.hm-tag { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-3); margin-bottom: 8px; }
+.hm-val { font-family: 'Sora', sans-serif; font-size: 28px; font-weight: 800; }
+.hm-unit { font-size: 12px; color: var(--text-3); font-weight: 400; }
+.hm-bg-ico { position: absolute; top: 12px; right: 14px; font-size: 24px; opacity: .10; }
+
+/* Table */
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+thead th { text-align: left; font-size: 10.5px; font-weight: 700; letter-spacing: .9px; text-transform: uppercase; color: var(--text-3); padding: 11px 16px; border-bottom: 1px solid var(--border); background: var(--off-white); white-space: nowrap; }
+tbody td { padding: 13px 16px; font-size: 13px; border-bottom: 1px solid var(--border); }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--off-white); }
+.mono { font-family: monospace; font-size: 12px; }
+.act-icon-btn { font-size: 14px; cursor: pointer; padding: 2px 4px; border-radius: 5px; transition: background .15s; }
+.act-icon-btn:hover { background: var(--red-faint); }
+
+/* ══════════════════════════════
+   PAGE: APPOINTMENTS
+══════════════════════════════ */
+.tabs-row {
+  display: flex; gap: 3px;
+  background: var(--red-faint);
+  border-radius: 11px;
+  padding: 4px;
+  width: fit-content;
+  margin-bottom: 20px;
+}
+.tab {
+  padding: 7px 16px;
+  border-radius: 8px;
+  font-size: 12.5px; font-weight: 600;
+  cursor: pointer; color: var(--text-3);
+  transition: all .18s;
+  white-space: nowrap;
+}
+.tab.active { background: var(--white); color: var(--red); box-shadow: 0 2px 8px rgba(0,0,0,.07); }
+
+.appt-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 18px 20px;
+  display: grid;
+  grid-template-columns: 70px 1fr auto;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 10px;
+  transition: all .18s;
+}
+.appt-card:hover { box-shadow: var(--shadow-md); border-color: var(--red-border); transform: translateY(-1px); }
+.appt-datebox {
+  background: var(--red-faint);
+  border-radius: 11px;
+  padding: 11px 8px;
+  text-align: center;
+}
+.appt-datebox .day { font-family: 'Sora', sans-serif; font-size: 26px; font-weight: 800; color: var(--red); line-height: 1; }
+.appt-datebox .mon { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-3); margin-top: 2px; }
+.appt-info h4 { font-size: 14.5px; font-weight: 700; margin-bottom: 3px; }
+.appt-info p { font-size: 12px; color: var(--text-3); }
+.appt-time { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--red); margin-top: 5px; }
+.appt-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
+
+/* ══════════════════════════════
+   PAGE: PROFILE
+══════════════════════════════ */
+.profile-hero {
+  background: linear-gradient(120deg, #8B0D18, #C01522);
+  border-radius: 18px;
+  padding: 26px 28px;
+  display: flex; align-items: center; gap: 20px;
+  margin-bottom: 22px;
+}
+.profile-av {
+  width: 72px; height: 72px;
+  background: rgba(255,255,255,.18);
+  border: 2.5px solid rgba(255,255,255,.35);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Sora', sans-serif;
+  font-size: 26px; font-weight: 800; color: #fff;
+  flex-shrink: 0;
+}
+.profile-det h2 { font-family: 'Sora', sans-serif; font-size: 22px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+.profile-det p { font-size: 12.5px; color: rgba(255,255,255,.65); }
+.p-chips { display: flex; gap: 7px; margin-top: 9px; flex-wrap: wrap; }
+.p-chip { background: rgba(255,255,255,.14); color: #fff; font-size: 11.5px; font-weight: 600; padding: 3px 11px; border-radius: 99px; border: 1px solid rgba(255,255,255,.18); }
+
+.profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.p-field { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.p-field:last-child { border-bottom: none; }
+.p-lbl { font-size: 12px; color: var(--text-3); }
+.p-val { font-size: 13.5px; font-weight: 700; }
+
+.donate-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
+.ds-item { text-align: center; padding: 20px 10px; border-right: 1px solid var(--border); }
+.ds-item:last-child { border-right: none; }
+.ds-num { font-family: 'Sora', sans-serif; font-size: 34px; font-weight: 800; }
+.ds-lbl { font-size: 11.5px; color: var(--text-3); margin-top: 4px; }
+
+/* ══════════════════════════════
+   PAGE: REWARDS
+══════════════════════════════ */
+.rewards-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 26px; }
+.reward-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 18px 12px;
+  text-align: center;
+  transition: all .2s;
+  cursor: pointer;
+}
+.reward-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.reward-card.earned { border-color: #FACC15; background: linear-gradient(180deg, #FEFCE8, var(--white)); }
+.reward-card.locked { opacity: .45; filter: grayscale(.5); }
+.r-ico { font-size: 30px; margin-bottom: 8px; }
+.r-name { font-size: 12px; font-weight: 700; }
+.r-desc { font-size: 10.5px; color: var(--text-3); margin-top: 3px; }
+
+/* ══════════════════════════════
+   PAGE: HISTORY
+══════════════════════════════ */
+
+/* ══════════════════════════════
+   MODAL
+══════════════════════════════ */
+.overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.45);
+  z-index: 500;
+  align-items: center; justify-content: center;
+  padding: 16px;
+  backdrop-filter: blur(2px);
+}
+.overlay.open { display: flex; }
+.modal {
+  background: var(--white);
+  border-radius: 18px;
+  width: 100%; max-width: 500px;
+  box-shadow: 0 28px 80px rgba(0,0,0,.22);
+  animation: mIn .22s ease;
+}
+@keyframes mIn { from { opacity:0; transform:scale(.96) translateY(10px); } to { opacity:1; transform:none; } }
+.modal-head { padding: 20px 22px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.modal-head h3 { font-family: 'Sora', sans-serif; font-size: 16px; font-weight: 700; }
+.close-btn { width: 30px; height: 30px; background: var(--off-white); border: 1px solid var(--border); border-radius: 7px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; transition: all .15s; }
+.close-btn:hover { background: var(--red-faint); border-color: var(--red); color: var(--red); }
+.modal-body { padding: 20px 22px; }
+.modal-foot { padding: 14px 22px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 9px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-grid .full { grid-column: 1/-1; }
+.fg { display: flex; flex-direction: column; gap: 5px; }
+.fg label { font-size: 11.5px; font-weight: 700; color: var(--text-2); letter-spacing: .2px; }
+.fg input, .fg select, .fg textarea {
+  padding: 10px 13px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  font-size: 13px;
+  font-family: 'Space Grotesk', sans-serif;
+  background: var(--off-white);
+  color: var(--text);
+  outline: none;
+  transition: border-color .18s, background .18s;
+}
+.fg input:focus, .fg select:focus, .fg textarea:focus { border-color: var(--red); background: #fff; }
+
+/* ══════════════════════════════
+   MOBILE OVERLAY BACKDROP
+══════════════════════════════ */
+.sb-backdrop {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.4);
+  z-index: 199;
+}
+.sb-backdrop.open { display: block; }
+
+/* ══════════════════════════════
+   RESPONSIVE
+══════════════════════════════ */
+@media (max-width: 900px) {
+  :root { --sidebar-w: 230px; }
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); box-shadow: 4px 0 40px rgba(0,0,0,.3); }
+  .main { margin-left: 0; }
+  .hamburger { display: flex; }
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .dash-grid { grid-template-columns: 1fr; }
+  .health-metrics { grid-template-columns: 1fr 1fr; }
+  .profile-grid { grid-template-columns: 1fr; }
+  .donate-summary { grid-template-columns: repeat(2, 1fr); }
+  .ds-item:nth-child(2) { border-right: none; }
+  .ds-item:nth-child(3), .ds-item:nth-child(4) { border-top: 1px solid var(--border); }
+  .rewards-grid { grid-template-columns: repeat(2, 1fr); }
+  .hero { flex-direction: column; align-items: flex-start; }
+  .hero-actions { flex-wrap: wrap; }
+  .appt-card { grid-template-columns: 60px 1fr; }
+  .appt-actions { flex-direction: row; grid-column: 1/-1; }
+  .page { padding: 18px 16px 80px; }
+  .topbar { padding: 0 16px; }
+}
+
+@media (max-width: 480px) {
+  .stats-row { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .health-metrics { grid-template-columns: 1fr; }
+  .topbar-title { font-size: 15px; }
+  .hero-text h2 { font-size: 18px; }
+  .profile-hero { flex-direction: column; text-align: center; }
+  .p-chips { justify-content: center; }
+}
+
+/* ══════════════════════════════
+   PAGE: EMERGENCY REQUESTS
+══════════════════════════════ */
+.emergency-banner {
+  background: linear-gradient(120deg, #7B0000 0%, #C01522 60%, #E8192A 100%);
+  border-radius: 18px;
+  padding: 22px 28px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  margin-bottom: 22px;
+  position: relative; overflow: hidden;
+  animation: pulseRed 2.5s infinite;
+}
+@keyframes pulseRed {
+  0%,100% { box-shadow: 0 8px 32px rgba(192,21,34,.3); }
+  50% { box-shadow: 0 8px 48px rgba(192,21,34,.55); }
+}
+.emergency-banner::before {
+  content: '';
+  position: absolute; top: -60px; right: 120px;
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.04);
+}
+.eb-left { display: flex; align-items: center; gap: 14px; position: relative; z-index: 1; }
+.eb-pulse {
+  width: 44px; height: 44px;
+  background: rgba(255,255,255,.18);
+  border: 2px solid rgba(255,255,255,.35);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+  animation: blink 1.2s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.4} }
+.eb-text h2 { font-family: 'Sora', sans-serif; font-size: 19px; font-weight: 800; color: #fff; margin-bottom: 3px; }
+.eb-text p { font-size: 12px; color: rgba(255,255,255,.75); }
+.er-filters { display: flex; gap: 9px; flex-wrap: wrap; margin-bottom: 18px; align-items: center; }
+.er-filter-pill {
+  padding: 6px 14px;
+  border-radius: 99px;
+  font-size: 12px; font-weight: 700;
+  cursor: pointer;
+  border: 1.5px solid var(--border);
+  background: var(--white);
+  color: var(--text-2);
+  transition: all .18s;
+}
+.er-filter-pill.active, .er-filter-pill:hover { background: var(--red); color: #fff; border-color: var(--red); }
+.er-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; margin-bottom: 26px; }
+.er-card {
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+  transition: all .2s;
+}
+.er-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.er-card.critical { border-color: #FFCDD2; }
+.er-card.urgent { border-color: #FFE0B2; }
+.er-card.normal { border-color: var(--border); }
+.er-card-top {
+  padding: 14px 16px;
+  display: flex; align-items: flex-start; justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  gap: 10px;
+}
+.er-blood {
+  display: flex; align-items: center; gap: 10px;
+}
+.er-blood-drop {
+  width: 44px; height: 44px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.er-blood-drop span { transform: rotate(45deg); font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 800; color: #fff; }
+.er-blood-drop.critical { background: linear-gradient(135deg, #E8192A, #8B0D18); box-shadow: 0 4px 14px rgba(192,21,34,.35); }
+.er-blood-drop.urgent { background: linear-gradient(135deg, #FB8C00, #E65100); box-shadow: 0 4px 14px rgba(230,81,0,.3); }
+.er-blood-drop.normal { background: linear-gradient(135deg, #1753D4, #0D47A1); box-shadow: 0 4px 14px rgba(23,83,212,.25); }
+.er-meta h4 { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+.er-meta p { font-size: 11px; color: var(--text-3); }
+.er-card-body { padding: 14px 16px; }
+.er-detail { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); margin-bottom: 7px; }
+.er-detail:last-child { margin-bottom: 0; }
+.er-detail strong { color: var(--text); font-weight: 700; }
+.er-card-foot {
+  padding: 11px 16px;
+  background: var(--off-white);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+}
+.er-urgency {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10.5px; font-weight: 700;
+  padding: 3px 9px; border-radius: 99px;
+}
+.er-urgency.critical { background: #FFE4E6; color: var(--red); }
+.er-urgency.urgent { background: #FFF3E0; color: #E65100; }
+.er-urgency.normal { background: var(--blue-bg); color: var(--blue); }
+.er-actions { display: flex; gap: 6px; }
+
+/* ══════════════════════════════
+   PAGE: HOSPITALS
+══════════════════════════════ */
+.hosp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+.hosp-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+  transition: all .2s;
+  cursor: pointer;
+}
+.hosp-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); border-color: var(--red-border); }
+.hosp-card-header {
+  padding: 18px 18px 14px;
+  display: flex; align-items: center; gap: 13px;
+  border-bottom: 1px solid var(--border);
+}
+.hosp-avatar {
+  width: 46px; height: 46px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.hosp-info h4 { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+.hosp-info p { font-size: 11.5px; color: var(--text-3); }
+.hosp-card-body { padding: 13px 18px; }
+.hosp-stat-row { display: flex; justify-content: space-around; padding: 12px 0; border-top: 1px solid var(--border); }
+.hosp-stat { text-align: center; }
+.hosp-stat-num { font-family: 'Sora', sans-serif; font-size: 20px; font-weight: 800; color: var(--red); }
+.hosp-stat-lbl { font-size: 10px; color: var(--text-3); margin-top: 2px; }
+.hosp-tag { display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: var(--red-faint); color: var(--red); margin: 2px; }
+.hosp-tags { margin-top: 8px; }
+.hosp-avail {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: 700;
+  padding: 4px 10px; border-radius: 99px;
+}
+.hosp-avail.open { background: var(--green-bg); color: var(--green); }
+.hosp-avail.closed { background: var(--amber-bg); color: var(--amber); }
+
+/* Hospital Profile View (slide-in panel) */
+.hosp-profile-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.45);
+  z-index: 600;
+  align-items: center; justify-content: flex-end;
+  backdrop-filter: blur(2px);
+}
+.hosp-profile-overlay.open { display: flex; }
+.hosp-profile-panel {
+  background: var(--white);
+  width: min(540px, 100%);
+  height: 100vh;
+  overflow-y: auto;
+  box-shadow: -8px 0 60px rgba(0,0,0,.18);
+  animation: slideIn .28s cubic-bezier(.4,0,.2,1);
+}
+@keyframes slideIn { from { transform: translateX(100%); } to { transform: none; } }
+.hpp-header {
+  background: linear-gradient(120deg, #8B0D18, #C01522);
+  padding: 24px 24px 20px;
+  position: sticky; top: 0; z-index: 2;
+}
+.hpp-close {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+}
+.hpp-close span { font-size: 12px; font-weight: 700; color: rgba(255,255,255,.6); letter-spacing: .8px; text-transform: uppercase; }
+.hpp-close-btn {
+  width: 30px; height: 30px;
+  background: rgba(255,255,255,.15);
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 7px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; color: #fff; transition: background .15s;
+}
+.hpp-close-btn:hover { background: rgba(255,255,255,.25); }
+.hpp-identity { display: flex; align-items: center; gap: 14px; }
+.hpp-av {
+  width: 56px; height: 56px;
+  background: rgba(255,255,255,.18);
+  border: 2px solid rgba(255,255,255,.3);
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; flex-shrink: 0;
+}
+.hpp-name { font-family: 'Sora', sans-serif; font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 3px; }
+.hpp-sub { font-size: 12px; color: rgba(255,255,255,.65); }
+.hpp-body { padding: 20px 24px 40px; }
+.hpp-section { margin-bottom: 22px; }
+.hpp-section-title { font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+.hpp-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid var(--border); }
+.hpp-row:last-child { border-bottom: none; }
+.hpp-lbl { font-size: 12px; color: var(--text-3); }
+.hpp-val { font-size: 13.5px; font-weight: 700; }
+.blood-avail-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.ba-cell {
+  text-align: center;
+  padding: 10px 6px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+.ba-type { font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 800; }
+.ba-units { font-size: 10px; color: var(--text-3); margin-top: 2px; }
+.ba-cell.available { background: var(--green-bg); border-color: #A7F3D0; }
+.ba-cell.available .ba-type { color: var(--green); }
+.ba-cell.low { background: var(--amber-bg); border-color: #FDE68A; }
+.ba-cell.low .ba-type { color: var(--amber); }
+.ba-cell.out { background: #FEF2F2; border-color: #FECACA; }
+.ba-cell.out .ba-type { color: var(--red); }
+.hpp-er-list { display: flex; flex-direction: column; gap: 8px; }
+.hpp-er-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--off-white);
+}
+.hpp-er-left { display: flex; align-items: center; gap: 9px; }
+.hpp-er-drop {
+  width: 30px; height: 30px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: linear-gradient(135deg, var(--red-light), var(--red-dark));
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.hpp-er-drop span { transform: rotate(45deg); font-size: 9px; font-weight: 800; color: #fff; font-family: 'Sora', sans-serif; }
+
+/* ══════════════════════════════
+   DONOR PROFILE VIEW
+══════════════════════════════ */
+.donor-profile-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.45);
+  z-index: 600;
+  align-items: center; justify-content: center;
+  backdrop-filter: blur(2px);
+  padding: 16px;
+}
+.donor-profile-overlay.open { display: flex; }
+.donor-profile-modal {
+  background: var(--white);
+  border-radius: 20px;
+  width: 100%; max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 32px 90px rgba(0,0,0,.22);
+  animation: mIn .22s ease;
+}
+.dpm-header {
+  background: linear-gradient(120deg, #8B0D18, #C01522);
+  padding: 24px 24px 20px;
+  border-radius: 20px 20px 0 0;
+}
+.dpm-body { padding: 20px 24px 28px; }
+.dpm-identity { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.dpm-av {
+  width: 56px; height: 56px;
+  background: rgba(255,255,255,.18);
+  border: 2px solid rgba(255,255,255,.3);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Sora', sans-serif; font-size: 22px; font-weight: 800; color: #fff;
+  flex-shrink: 0;
+}
+
+/* ══════════════════════════════
+   TOAST NOTIFICATIONS
+══════════════════════════════ */
+.toast-stack {
+  position: fixed; top: 16px; right: 16px; z-index: 9999;
+  display: flex; flex-direction: column; gap: 8px;
+  pointer-events: none;
+}
+.toast {
+  background: var(--text);
+  color: #fff;
+  padding: 11px 16px 11px 13px;
+  border-radius: 10px;
+  display: flex; align-items: center; gap: 9px;
+  font-size: 13px; font-weight: 600;
+  box-shadow: 0 8px 28px rgba(0,0,0,.22);
+  animation: toastIn .25s ease;
+  pointer-events: auto;
+  max-width: 340px;
+}
+.toast.success { background: #0D7A47; }
+.toast.error { background: var(--red-dark); }
+.toast.info { background: var(--blue); }
+@keyframes toastIn { from { opacity:0; transform:translateX(20px); } to { opacity:1; transform:none; } }
+.toast-icon { font-size: 16px; flex-shrink: 0; }
+
+/* ══════════════════════════════
+   FOOTER
+══════════════════════════════ */
+.portal-footer {
+  background: var(--sidebar-bg);
+  color: rgba(255,255,255,.45);
+  padding: 22px 28px 28px;
+  margin-top: auto;
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+.footer-inner {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 20px;
+  align-items: start;
+  max-width: 100%;
+}
+.footer-brand { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.footer-brand-icon {
+  width: 26px; height: 26px;
+  background: var(--red);
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+}
+.footer-brand-name { font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 700; color: rgba(255,255,255,.8); }
+.footer-license {
+  margin-top: 8px;
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 10.5px;
+}
+.footer-license strong { color: rgba(255,255,255,.6); }
+.footer-links { display: flex; flex-direction: column; gap: 4px; text-align: right; }
+.footer-links a { color: rgba(255,255,255,.4); text-decoration: none; font-size: 11px; cursor: pointer; transition: color .15s; }
+.footer-links a:hover { color: var(--red-light); }
+.footer-copy { margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.07); font-size: 10.5px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+.footer-copy span { color: rgba(255,255,255,.3); }
+.footer-version { background: rgba(255,255,255,.06); border-radius: 99px; padding: 2px 9px; font-size: 10px; font-family: monospace; color: rgba(255,255,255,.35); }
+
+/* Large modal for full CRUD */
+.modal.modal-lg { max-width: 680px; }
+
+/* Confirm dialog */
+.confirm-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.5);
+  z-index: 700;
+  align-items: center; justify-content: center;
+  backdrop-filter: blur(3px);
+}
+.confirm-overlay.open { display: flex; }
+.confirm-box {
+  background: var(--white);
+  border-radius: 16px;
+  padding: 28px 28px 22px;
+  max-width: 380px;
+  width: 100%;
+  box-shadow: 0 28px 80px rgba(0,0,0,.28);
+  animation: mIn .22s ease;
+  text-align: center;
+}
+.confirm-ico { font-size: 38px; margin-bottom: 12px; }
+.confirm-box h3 { font-family: 'Sora', sans-serif; font-size: 17px; font-weight: 700; margin-bottom: 7px; }
+.confirm-box p { font-size: 13px; color: var(--text-3); line-height: 1.55; }
+.confirm-actions { display: flex; gap: 9px; justify-content: center; margin-top: 22px; }
+
+@media (max-width: 900px) {
+  .er-grid { grid-template-columns: 1fr; }
+  .hosp-grid { grid-template-columns: 1fr; }
+  .blood-avail-grid { grid-template-columns: repeat(4, 1fr); }
+  .footer-inner { grid-template-columns: 1fr; }
+  .footer-links { text-align: left; }
+}
+
+/* ─── BOTTOM NAV (mobile) ─── */
+.bottom-nav {
+  display: none;
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--white);
+  border-top: 1px solid var(--border);
+  z-index: 150;
+  padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+}
+.bn-items { display: flex; }
+.bn-item {
+  flex: 1;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 4px 0;
+  font-size: 10px; font-weight: 600;
+  color: var(--text-3);
+  cursor: pointer;
+  transition: color .18s;
+}
+.bn-item .bn-ico { font-size: 20px; }
+.bn-item.active { color: var(--red); }
+.bn-item.active .bn-ico { filter: drop-shadow(0 2px 4px rgba(192,21,34,.3)); }
+
+@media (max-width: 900px) {
+  .bottom-nav { display: block; }
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+<!-- ══ SIDEBAR ══ -->
+<div class="sb-backdrop" id="backdrop" onclick="closeSidebar()"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-icon">🩸</div>
+    <div class="sb-logo-text">Blood Healthcare<small>Donor Portal</small></div>
+  </div>
+
+  <nav class="sb-nav">
+    <div class="sb-section">Main</div>
+    <a class="sb-item active" onclick="go('dashboard',this)"><span class="ico">🏠</span>Dashboard</a>
+    <a class="sb-item" onclick="go('health',this)"><span class="ico">❤️</span>Health Records<span class="sb-badge">4</span></a>
+    <a class="sb-item" onclick="go('appointments',this)"><span class="ico">📅</span>Appointments</a>
+    <a class="sb-item" onclick="go('profile',this)"><span class="ico">👤</span>My Profile</a>
+
+    <div class="sb-section" style="margin-top:6px">Network</div>
+    <a class="sb-item" onclick="go('emergency',this)"><span class="ico">🚨</span>Emergency Requests<span class="sb-badge" style="background:#C01522">3</span></a>
+    <a class="sb-item" onclick="go('hospitals',this)"><span class="ico">🏥</span>Hospitals</a>
+
+    <div class="sb-section" style="margin-top:6px">Rewards</div>
+    <a class="sb-item" onclick="go('rewards',this)"><span class="ico">🏆</span>Achievements</a>
+    <a class="sb-item" onclick="go('history',this)"><span class="ico">🩸</span>Donation History</a>
+
+    <div class="sb-section" style="margin-top:6px">Account</div>
+    <a class="sb-item"><span class="ico">⚙️</span>Settings</a>
+    <a class="sb-item" style="color:#ff7070"><span class="ico">🚪</span>Logout</a>
+  </nav>
+
+  <div class="sb-footer">
+    <div class="sb-user">
+      <div class="sb-avatar">RD</div>
+      <div>
+        <div class="sb-user-name">Rahul Donor</div>
+        <div class="sb-user-role">Verified · O+ Donor</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<div class="main">
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-l">
+      <div class="hamburger" onclick="openSidebar()">☰</div>
+      <div class="topbar-title" id="page-heading">Dashboard</div>
+    </div>
+    <div class="topbar-r">
+      <div class="topbar-btn" onclick="openModal('modal-health')">➕</div>
+      <div class="topbar-btn"><span>🔔</span><div class="notif-pip"></div></div>
+      <div class="blood-pill">O+</div>
+    </div>
+  </header>
+
+  <!-- ══════════ PAGE: DASHBOARD ══════════ -->
+  <div class="page active" id="p-dashboard">
+
+    <!-- Hero -->
+    <div class="hero">
+      <div class="hero-text">
+        <h2>Ready to save lives, Rahul? 🩸</h2>
+        <p>You're eligible to donate! Your next donation can help up to 3 patients. Book an appointment at any partner hospital.</p>
+      </div>
+      <div class="hero-actions">
+        <button class="btn btn-white" onclick="go('appointments',null)">📅 Book Appointment</button>
+        <button class="btn btn-outline-wh" onclick="go('health',null)">Health Records</button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat">
+        <div class="stat-ico" style="background:#FFE4E6">🩸</div>
+        <div class="stat-val">12</div>
+        <div class="stat-lbl">Total Donations</div>
+        <div class="stat-sub" style="background:var(--green-bg);color:var(--green)">🏆 Lifesaver</div>
+      </div>
+      <div class="stat">
+        <div class="stat-ico" style="background:var(--blue-bg)">📅</div>
+        <div class="stat-val">3</div>
+        <div class="stat-lbl">Appointments</div>
+        <div class="stat-sub" style="background:var(--green-bg);color:var(--green)">✓ Confirmed</div>
+      </div>
+      <div class="stat">
+        <div class="stat-ico" style="background:var(--green-bg)">❤️</div>
+        <div class="stat-val">36</div>
+        <div class="stat-lbl">Lives Helped</div>
+        <div class="stat-sub" style="background:var(--purple-bg);color:var(--purple)">🌟 Amazing</div>
+      </div>
+      <div class="stat">
+        <div class="stat-ico" style="background:var(--amber-bg)">⏳</div>
+        <div class="stat-val">8</div>
+        <div class="stat-lbl">Days to Eligible</div>
+        <div class="stat-sub" style="background:var(--amber-bg);color:var(--amber)">📅 Jun 15</div>
+      </div>
+    </div>
+
+    <!-- Dashboard grid -->
+    <div class="dash-grid">
+
+      <!-- Left: Recent Activity + Chart -->
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-head">
+            <h3>Recent Activity</h3>
+            <a class="card-link" onclick="go('history',null)">View All →</a>
+          </div>
+          <div class="card-body">
+            <div class="act-item">
+              <div class="act-ico" style="background:#FFE4E6">🩸</div>
+              <div class="act-info">
+                <div class="act-title">Blood Donation Completed</div>
+                <div class="act-sub">City Hospital · O+ · 450ml donated</div>
+              </div>
+              <div class="act-date">20 Apr 2025</div>
+            </div>
+            <div class="act-item">
+              <div class="act-ico" style="background:var(--green-bg)">✅</div>
+              <div class="act-info">
+                <div class="act-title">Health Record Updated</div>
+                <div class="act-sub">Hb: 13.8 g/dL · BP: 120/80 · Eligible</div>
+              </div>
+              <div class="act-date">10 May 2025</div>
+            </div>
+            <div class="act-item">
+              <div class="act-ico" style="background:var(--blue-bg)">📅</div>
+              <div class="act-info">
+                <div class="act-title">Appointment Booked</div>
+                <div class="act-sub">City Hospital · 15 Jun 2025 · 10:00 AM</div>
+              </div>
+              <div class="act-date">15 May 2025</div>
+            </div>
+            <div class="act-item">
+              <div class="act-ico" style="background:#FEFCE8">🏆</div>
+              <div class="act-info">
+                <div class="act-title">Badge Earned — Champion Donor</div>
+                <div class="act-sub">10 Donations milestone unlocked</div>
+              </div>
+              <div class="act-date">20 Apr 2025</div>
+            </div>
+
+            <!-- Mini chart -->
+            <div style="margin-top:16px">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+                <span style="font-size:12px;font-weight:700;color:var(--text-2)">Donations This Year</span>
+                <span style="font-size:10.5px;color:var(--text-3)">2025</span>
+              </div>
+              <div class="chart-bars">
+                <div class="bar off" style="height:20%"></div>
+                <div class="bar" style="height:60%"></div>
+                <div class="bar off" style="height:20%"></div>
+                <div class="bar" style="height:80%"></div>
+                <div class="bar off" style="height:20%"></div>
+                <div class="bar" style="height:100%"></div>
+                <div class="bar off" style="height:20%"></div>
+                <div class="bar off" style="height:20%"></div>
+                <div class="bar" style="height:55%"></div>
+                <div class="bar off" style="height:15%"></div>
+                <div class="bar off" style="height:10%"></div>
+                <div class="bar off" style="height:10%"></div>
+              </div>
+              <div class="chart-xlabels"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Blood group + Health summary -->
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="bgroup-card">
+            <div class="drop-wrap">
+              <div class="drop-shape"></div>
+              <div class="drop-label">O+</div>
+            </div>
+            <div class="bgroup-title">Your Blood Group</div>
+            <div class="bgroup-sub">Compatible: A+, B+, AB+, O+</div>
+            <div class="eligibility yes">✅ Eligible to Donate</div>
+            <div class="next-eligible">📅 Next eligible date: <strong>15 Jun 2025</strong></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Latest Health</h3>
+            <a class="card-link" onclick="go('health',null)">Details →</a>
+          </div>
+          <div class="card-body" style="padding-top:12px;padding-bottom:12px">
+            <div class="h-row">
+              <span class="h-key">Hemoglobin</span>
+              <span class="h-val" style="color:var(--red)">13.8 g/dL</span>
+            </div>
+            <div style="margin:6px 0 10px">
+              <div style="background:var(--red-faint);border-radius:4px;height:5px;overflow:hidden"><div style="width:82%;height:100%;background:linear-gradient(90deg,var(--red),var(--red-light));border-radius:4px"></div></div>
+              <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--text-3);margin-top:3px"><span>Low</span><span>Normal</span><span>High</span></div>
+            </div>
+            <div class="h-row">
+              <span class="h-key">Blood Pressure</span>
+              <span class="h-val">120/80 mmHg</span>
+            </div>
+            <div class="h-row">
+              <span class="h-key">Weight</span>
+              <span class="h-val">65 kg</span>
+            </div>
+            <div class="h-row">
+              <span class="h-key">Last Check</span>
+              <span class="h-val">10 May 2025</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ PAGE: HEALTH RECORDS ══════════ -->
+  <div class="page" id="p-health">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:20px">
+      <div>
+        <div class="sec-title">Health Records</div>
+        <div class="sec-sub">Your complete donation eligibility history</div>
+      </div>
+      <button class="btn btn-red" onclick="openModal('modal-health')">➕ Add New Record</button>
+    </div>
+
+    <div class="health-metrics">
+      <div class="hmetric">
+        <div class="hm-bg-ico">🩺</div>
+        <div class="hm-tag">Hemoglobin</div>
+        <div class="hm-val">13.8 <span class="hm-unit">g/dL</span></div>
+        <div class="badge ok" style="margin-top:8px">✓ Normal</div>
+      </div>
+      <div class="hmetric">
+        <div class="hm-bg-ico">💓</div>
+        <div class="hm-tag">Blood Pressure</div>
+        <div class="hm-val">120<span class="hm-unit">/80 mmHg</span></div>
+        <div class="badge ok" style="margin-top:8px">✓ Normal</div>
+      </div>
+      <div class="hmetric">
+        <div class="hm-bg-ico">⚖️</div>
+        <div class="hm-tag">Body Weight</div>
+        <div class="hm-val">65 <span class="hm-unit">kg</span></div>
+        <div class="badge ok" style="margin-top:8px">✓ Eligible</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>Health History</h3>
+        <span style="font-size:12px;color:var(--text-3)">4 records</span>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Hemoglobin</th>
+              <th>Blood Pressure</th>
+              <th>Weight (kg)</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="mono">10 May 2025</td><td><strong>13.8</strong> g/dL</td><td>120/80</td><td>65</td><td><span class="badge ok">✅ Eligible</span></td><td><span class="act-icon-btn">✏️</span> <span class="act-icon-btn">🗑️</span></td></tr>
+            <tr><td class="mono">10 Feb 2025</td><td><strong>13.5</strong> g/dL</td><td>119/76</td><td>64</td><td><span class="badge ok">✅ Eligible</span></td><td><span class="act-icon-btn">✏️</span> <span class="act-icon-btn">🗑️</span></td></tr>
+            <tr><td class="mono">10 Nov 2024</td><td><strong>13.2</strong> g/dL</td><td>116/78</td><td>63</td><td><span class="badge ok">✅ Eligible</span></td><td><span class="act-icon-btn">✏️</span> <span class="act-icon-btn">🗑️</span></td></tr>
+            <tr><td class="mono">10 Aug 2024</td><td><strong>12.9</strong> g/dL</td><td>110/70</td><td>62</td><td><span class="badge warn">⚠ Borderline</span></td><td><span class="act-icon-btn">✏️</span> <span class="act-icon-btn">🗑️</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ PAGE: APPOINTMENTS ══════════ -->
+  <div class="page" id="p-appointments">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:20px">
+      <div>
+        <div class="sec-title">My Appointments</div>
+        <div class="sec-sub">Manage your donation schedule</div>
+      </div>
+      <button class="btn btn-red" onclick="openModal('modal-appt')">📅 Book New Appointment</button>
+    </div>
+
+    <div class="tabs-row">
+      <div class="tab active" onclick="switchTab(this)">Upcoming (1)</div>
+      <div class="tab" onclick="switchTab(this)">Completed (2)</div>
+      <div class="tab" onclick="switchTab(this)">Cancelled (0)</div>
+    </div>
+
+    <div class="appt-card">
+      <div class="appt-datebox"><div class="day">15</div><div class="mon">Jun</div></div>
+      <div class="appt-info">
+        <h4>City Hospital — Blood Donation</h4>
+        <p>📍 123, Main Street, Sector 4 · Dr. Priya Sharma</p>
+        <div class="appt-time">🕙 10:00 AM – 11:00 AM (est.)</div>
+      </div>
+      <div class="appt-actions">
+        <span class="badge ok">✓ Confirmed</span>
+        <div style="display:flex;gap:7px">
+          <button class="btn btn-ghost btn-sm">Reschedule</button>
+          <button class="btn btn-red btn-sm">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="appt-card" style="opacity:.72">
+      <div class="appt-datebox" style="background:var(--green-bg)"><div class="day" style="color:var(--green)">20</div><div class="mon">May</div></div>
+      <div class="appt-info">
+        <h4>Red Cross Hospital — Blood Donation</h4>
+        <p>📍 Red Cross Road, Sector 2 · Dr. Meera Nair</p>
+        <div class="appt-time" style="color:var(--green)">✅ 11:30 AM — Completed</div>
+      </div>
+      <div class="appt-actions">
+        <span class="badge ok">✅ Completed</span>
+        <button class="btn btn-ghost btn-sm">View Report</button>
+      </div>
+    </div>
+
+    <div class="appt-card" style="opacity:.72">
+      <div class="appt-datebox" style="background:var(--green-bg)"><div class="day" style="color:var(--green)">10</div><div class="mon">Apr</div></div>
+      <div class="appt-info">
+        <h4>Life Care Hospital — Blood Donation</h4>
+        <p>📍 LifeCare Complex, Sector 9 · Dr. Rajan Verma</p>
+        <div class="appt-time" style="color:var(--green)">✅ 09:00 AM — Completed</div>
+      </div>
+      <div class="appt-actions">
+        <span class="badge ok">✅ Completed</span>
+        <button class="btn btn-ghost btn-sm">View Report</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ PAGE: PROFILE ══════════ -->
+  <div class="page" id="p-profile">
+    <div class="profile-hero">
+      <div class="profile-av">RD</div>
+      <div class="profile-det" style="flex:1">
+        <h2>Rahul Donor</h2>
+        <p>rahuldonor@email.com · +91 98765 43210</p>
+        <div class="p-chips">
+          <span class="p-chip">🩸 O+ Blood</span>
+          <span class="p-chip">✅ Verified</span>
+          <span class="p-chip">🏆 Champion</span>
+          <span class="p-chip">📅 Since 2022</span>
+        </div>
+      </div>
+      <button class="btn btn-outline-wh btn-sm">✏️ Edit Profile</button>
+    </div>
+
+    <div class="profile-grid" style="margin-bottom:18px">
+      <div class="card">
+        <div class="card-head"><h3>Personal Information</h3></div>
+        <div class="card-body">
+          <div class="p-field"><span class="p-lbl">Full Name</span><span class="p-val">Rahul Donor</span></div>
+          <div class="p-field"><span class="p-lbl">Age</span><span class="p-val">28 years</span></div>
+          <div class="p-field"><span class="p-lbl">Gender</span><span class="p-val">Male</span></div>
+          <div class="p-field"><span class="p-lbl">Blood Group</span><span class="p-val" style="color:var(--red)">O Positive (O+)</span></div>
+          <div class="p-field"><span class="p-lbl">Weight</span><span class="p-val">65 kg</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Contact Details</h3></div>
+        <div class="card-body">
+          <div class="p-field"><span class="p-lbl">Email Address</span><span class="p-val">rahuldonor@email.com</span></div>
+          <div class="p-field"><span class="p-lbl">Phone Number</span><span class="p-val">+91 98765 43210</span></div>
+          <div class="p-field"><span class="p-lbl">City</span><span class="p-val">Mumbai, India</span></div>
+          <div class="p-field"><span class="p-lbl">Member Since</span><span class="p-val">12 Jan 2022</span></div>
+          <div class="p-field"><span class="p-lbl">Email Verified</span><span class="p-val">✅ Verified</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3>Donation Summary</h3></div>
+      <div class="donate-summary">
+        <div class="ds-item"><div class="ds-num" style="color:var(--red)">12</div><div class="ds-lbl">Total Donations</div></div>
+        <div class="ds-item"><div class="ds-num" style="color:var(--green)">36</div><div class="ds-lbl">Lives Helped</div></div>
+        <div class="ds-item"><div class="ds-num" style="color:var(--amber)">5.4L</div><div class="ds-lbl">Blood Donated</div></div>
+        <div class="ds-item"><div class="ds-num" style="color:var(--blue)">4</div><div class="ds-lbl">Years Donating</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ PAGE: EMERGENCY REQUESTS ══════════ -->
+  <div class="page" id="p-emergency">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:20px">
+      <div>
+        <div class="sec-title">🚨 Emergency Blood Requests</div>
+        <div class="sec-sub">Active urgent requests from partner hospitals — respond to save lives</div>
+      </div>
+      <button class="btn btn-red" onclick="openModal('modal-er-add')">＋ Post Request</button>
+    </div>
+
+    <div class="emergency-banner">
+      <div class="eb-left">
+        <div class="eb-pulse">🩸</div>
+        <div class="eb-text">
+          <h2>3 Critical Requests Active</h2>
+          <p>Hospitals near you urgently need blood donors. Your O+ blood type matches 2 open requests.</p>
+        </div>
+      </div>
+      <button class="btn btn-white" onclick="openModal('modal-er-add')">📣 Post Emergency</button>
+    </div>
+
+    <!-- Filters -->
+    <div class="er-filters">
+      <span style="font-size:12px;font-weight:700;color:var(--text-3)">Filter:</span>
+      <div class="er-filter-pill active" onclick="filterER(this,'all')">All Types</div>
+      <div class="er-filter-pill" onclick="filterER(this,'critical')">🔴 Critical</div>
+      <div class="er-filter-pill" onclick="filterER(this,'urgent')">🟠 Urgent</div>
+      <div class="er-filter-pill" onclick="filterER(this,'normal')">🔵 Normal</div>
+      <div class="er-filter-pill" onclick="filterER(this,'O+')">O+</div>
+      <div class="er-filter-pill" onclick="filterER(this,'A+')">A+</div>
+      <div class="er-filter-pill" onclick="filterER(this,'B+')">B+</div>
+      <div class="er-filter-pill" onclick="filterER(this,'AB+')">AB+</div>
+      <div class="er-filter-pill" onclick="filterER(this,'O-')">O−</div>
+    </div>
+
+    <!-- Request Cards -->
+    <div class="er-grid" id="er-grid">
+
+      <div class="er-card critical" data-urgency="critical" data-blood="O+" data-id="ER001">
+        <div class="er-card-top">
+          <div class="er-blood">
+            <div class="er-blood-drop critical"><span>O+</span></div>
+            <div class="er-meta">
+              <h4>City Hospital</h4>
+              <p>Sector 4 · 1.2 km away</p>
+            </div>
+          </div>
+          <div>
+            <span class="er-urgency critical">🔴 Critical</span>
+          </div>
+        </div>
+        <div class="er-card-body">
+          <div class="er-detail">🏥 <span>Department:</span> <strong>Trauma / Emergency</strong></div>
+          <div class="er-detail">🩸 <span>Units needed:</span> <strong>4 units (1,800 ml)</strong></div>
+          <div class="er-detail">📋 <span>Patient:</span> <strong>Post-surgery, ICU</strong></div>
+          <div class="er-detail">⏰ <span>Deadline:</span> <strong>Within 6 hours</strong></div>
+          <div class="er-detail">📞 <span>Contact:</span> <strong>+91 98001 11001</strong></div>
+        </div>
+        <div class="er-card-foot">
+          <span class="er-urgency critical">Posted 42 min ago</span>
+          <div class="er-actions">
+            <button class="btn btn-ghost btn-sm" onclick="openHospProfile('city')">🏥 Hospital</button>
+            <button class="btn btn-red btn-sm" onclick="respondER('ER001')">Respond Now</button>
+            <button class="btn btn-ghost btn-sm" onclick="editER('ER001')" title="Edit">✏️</button>
+            <button class="btn btn-ghost btn-sm" onclick="deleteER('ER001')" title="Delete" style="color:var(--red)">🗑️</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="er-card critical" data-urgency="critical" data-blood="O-" data-id="ER002">
+        <div class="er-card-top">
+          <div class="er-blood">
+            <div class="er-blood-drop critical"><span>O−</span></div>
+            <div class="er-meta">
+              <h4>Red Cross Hospital</h4>
+              <p>Sector 2 · 3.4 km away</p>
+            </div>
+          </div>
+          <span class="er-urgency critical">🔴 Critical</span>
+        </div>
+        <div class="er-card-body">
+          <div class="er-detail">🏥 <span>Department:</span> <strong>Maternity / OT</strong></div>
+          <div class="er-detail">🩸 <span>Units needed:</span> <strong>2 units (900 ml)</strong></div>
+          <div class="er-detail">📋 <span>Patient:</span> <strong>Surgical emergency</strong></div>
+          <div class="er-detail">⏰ <span>Deadline:</span> <strong>Within 3 hours</strong></div>
+          <div class="er-detail">📞 <span>Contact:</span> <strong>+91 98001 22002</strong></div>
+        </div>
+        <div class="er-card-foot">
+          <span class="er-urgency critical">Posted 1 hr ago</span>
+          <div class="er-actions">
+            <button class="btn btn-ghost btn-sm" onclick="openHospProfile('redcross')">🏥 Hospital</button>
+            <button class="btn btn-red btn-sm" onclick="respondER('ER002')">Respond Now</button>
+            <button class="btn btn-ghost btn-sm" onclick="editER('ER002')">✏️</button>
+            <button class="btn btn-ghost btn-sm" onclick="deleteER('ER002')" style="color:var(--red)">🗑️</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="er-card urgent" data-urgency="urgent" data-blood="A+" data-id="ER003">
+        <div class="er-card-top">
+          <div class="er-blood">
+            <div class="er-blood-drop urgent"><span>A+</span></div>
+            <div class="er-meta">
+              <h4>Life Care Hospital</h4>
+              <p>Sector 9 · 5.1 km away</p>
+            </div>
+          </div>
+          <span class="er-urgency urgent">🟠 Urgent</span>
+        </div>
+        <div class="er-card-body">
+          <div class="er-detail">🏥 <span>Department:</span> <strong>Cardiac Surgery</strong></div>
+          <div class="er-detail">🩸 <span>Units needed:</span> <strong>3 units (1,350 ml)</strong></div>
+          <div class="er-detail">📋 <span>Patient:</span> <strong>Bypass surgery prep</strong></div>
+          <div class="er-detail">⏰ <span>Deadline:</span> <strong>Within 12 hours</strong></div>
+          <div class="er-detail">📞 <span>Contact:</span> <strong>+91 98001 33003</strong></div>
+        </div>
+        <div class="er-card-foot">
+          <span class="er-urgency urgent">Posted 2 hrs ago</span>
+          <div class="er-actions">
+            <button class="btn btn-ghost btn-sm" onclick="openHospProfile('lifecare')">🏥 Hospital</button>
+            <button class="btn btn-red btn-sm" onclick="respondER('ER003')">Respond Now</button>
+            <button class="btn btn-ghost btn-sm" onclick="editER('ER003')">✏️</button>
+            <button class="btn btn-ghost btn-sm" onclick="deleteER('ER003')" style="color:var(--red)">🗑️</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="er-card urgent" data-urgency="urgent" data-blood="B+" data-id="ER004">
+        <div class="er-card-top">
+          <div class="er-blood">
+            <div class="er-blood-drop urgent"><span>B+</span></div>
+            <div class="er-meta">
+              <h4>Sunshine Medical</h4>
+              <p>Civil Lines · 6.8 km away</p>
+            </div>
+          </div>
+          <span class="er-urgency urgent">🟠 Urgent</span>
+        </div>
+        <div class="er-card-body">
+          <div class="er-detail">🏥 <span>Department:</span> <strong>Oncology</strong></div>
+          <div class="er-detail">🩸 <span>Units needed:</span> <strong>5 units (2,250 ml)</strong></div>
+          <div class="er-detail">📋 <span>Patient:</span> <strong>Chemotherapy support</strong></div>
+          <div class="er-detail">⏰ <span>Deadline:</span> <strong>Within 24 hours</strong></div>
+          <div class="er-detail">📞 <span>Contact:</span> <strong>+91 98001 44004</strong></div>
+        </div>
+        <div class="er-card-foot">
+          <span class="er-urgency urgent">Posted 3 hrs ago</span>
+          <div class="er-actions">
+            <button class="btn btn-ghost btn-sm" onclick="openHospProfile('sunshine')">🏥 Hospital</button>
+            <button class="btn btn-red btn-sm" onclick="respondER('ER004')">Respond Now</button>
+            <button class="btn btn-ghost btn-sm" onclick="editER('ER004')">✏️</button>
+            <button class="btn btn-ghost btn-sm" onclick="deleteER('ER004')" style="color:var(--red)">🗑️</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="er-card normal" data-urgency="normal" data-blood="AB+" data-id="ER005">
+        <div class="er-card-top">
+          <div class="er-blood">
+            <div class="er-blood-drop normal"><span>AB+</span></div>
+            <div class="er-meta">
+              <h4>AIIMS Branch</h4>
+              <p>Health City · 9.2 km away</p>
+            </div>
+          </div>
+          <span class="er-urgency normal">🔵 Standard</span>
+        </div>
+        <div class="er-card-body">
+          <div class="er-detail">🏥 <span>Department:</span> <strong>Blood Bank Replenishment</strong></div>
+          <div class="er-detail">🩸 <span>Units needed:</span> <strong>8 units (3,600 ml)</strong></div>
+          <div class="er-detail">📋 <span>Patient:</span> <strong>Stock replenishment</strong></div>
+          <div class="er-detail">⏰ <span>Deadline:</span> <strong>Within 72 hours</strong></div>
+          <div class="er-detail">📞 <span>Contact:</span> <strong>+91 98001 55005</strong></div>
+        </div>
+        <div class="er-card-foot">
+          <span class="er-urgency normal">Posted 5 hrs ago</span>
+          <div class="er-actions">
+            <button class="btn btn-ghost btn-sm" onclick="openHospProfile('aiims')">🏥 Hospital</button>
+            <button class="btn btn-red btn-sm" onclick="respondER('ER005')">Respond</button>
+            <button class="btn btn-ghost btn-sm" onclick="editER('ER005')">✏️</button>
+            <button class="btn btn-ghost btn-sm" onclick="deleteER('ER005')" style="color:var(--red)">🗑️</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════ PAGE: HOSPITALS ══════════ -->
+  <div class="page" id="p-hospitals">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:20px">
+      <div>
+        <div class="sec-title">Partner Hospitals</div>
+        <div class="sec-sub">All registered hospitals in the Blood Healthcare network</div>
+      </div>
+      <button class="btn btn-red" onclick="openModal('modal-hosp-add')">＋ Register Hospital</button>
+    </div>
+
+    <div class="hosp-grid">
+
+      <div class="hosp-card" onclick="openHospProfile('city')">
+        <div class="hosp-card-header">
+          <div class="hosp-avatar" style="background:#FFE4E6">🏥</div>
+          <div class="hosp-info">
+            <h4>City Hospital</h4>
+            <p>📍 123, Main Street, Sector 4</p>
+          </div>
+          <span class="hosp-avail open" style="margin-left:auto">● Open</span>
+        </div>
+        <div class="hosp-card-body">
+          <div style="font-size:12px;color:var(--text-3);margin-bottom:8px">Multi-speciality · 450 beds · Est. 1989</div>
+          <div class="hosp-tags">
+            <span class="hosp-tag">🩸 Blood Bank</span>
+            <span class="hosp-tag">🚑 Emergency</span>
+            <span class="hosp-tag">🔬 ICU</span>
+          </div>
+        </div>
+        <div class="hosp-stat-row">
+          <div class="hosp-stat"><div class="hosp-stat-num">148</div><div class="hosp-stat-lbl">Donations</div></div>
+          <div class="hosp-stat"><div class="hosp-stat-num">1</div><div class="hosp-stat-lbl">Active ER</div></div>
+          <div class="hosp-stat"><div class="hosp-stat-num">4.8⭐</div><div class="hosp-stat-lbl">Rating</div></div>
+        </div>
+      </div>
+
+      <div class="hosp-card" onclick="openHospProfile('redcross')">
+        <div class="hosp-card-header">
+          <div class="hosp-avatar" style="background:#FEF2F2">🏨</div>
+          <div class="hosp-info">
+            <h4>Red Cross Hospital</h4>
+            <p>📍 Red Cross Road, Sector 2</p>
+          </div>
+          <span class="hosp-avail open" style="margin-left:auto">● Open</span>
+        </div>
+        <div class="hosp-card-body">
+          <div style="font-size:12px;color:var(--text-3);margin-bottom:8px">Maternity & Trauma · 280 beds · Est. 1995</div>
+          <div class="hosp-tags">
+            <span class="hosp-tag">🩸 Blood Bank</span>
+            <span class="hosp-tag">👶 Maternity</span>
+            <span class="hosp-tag">🚑 Trauma</span>
+          </div>
+        </div>
+        <div class="hosp-stat-row">
+          <div class="hosp-stat"><div class="hosp-stat-num">91</div><div class="hosp-stat-lbl">Donations</div></div>
+          <div class="hosp-stat"><div class="hosp-stat-num">1</div><div class="hosp-stat-lbl">Active ER</div></div>
+          <div class="hosp-stat"><div class="hosp-stat-num">4.6⭐</div><div class="hosp-stat-lbl">Rating</div></div>
+        </div>
+      </div>
+
+      <div class="hosp-card" onclick="openHospProfile('lifecare')">
+        <div class="hosp-card-header">
+          <div class="hosp-avatar" style="background:var(--green-bg)">🏪</div>
+          <div class="hosp-info">
+            <h4>Life Care Hospital</h4>
+            <p>📍 LifeCare Complex, Sector 9</p>
+          </div>
+          <span class="hosp-avail open" style="margin-left:auto">● Open</span>
+        </div>
+        <div class="hosp-card-body">
+          <div style="font-size:12px;color:var(--text-3);margin-bottom:8px">Cardiac & Neuro · 380 beds · Est. 2001</div>
+          <div class="hosp-tags">
+            <span class="hosp-tag">❤️ Cardiac</span>
+            <span class="hosp-tag">🧠 Neuro</span>
+            <span class="hosp-tag">🩸 Blood Bank</span>
+          </div>
+        </div>
+        <div class="hosp-stat-row">
+          <div class="hosp-stat"><div class="hosp-stat-num">203</div><div class="hosp-stat-lbl">Donations</div></div>
+          <div class="hosp-stat"><div class="hosp-stat-num">1</div><div class="hosp-stat-lbl">Active ER</div></div>
+          <div class="hosp-stat"><div class="hosp-stat-num">4.9⭐</div><div class="hosp-stat-lbl">Rating</div></div>
+        </div>
+      </div>
+
+      <div class="hosp-card" onclick="openHospProfile('sunshine')">
+        <div class="hosp-card-header">
+          <div class="hosp-avatar" style="background:var(--amber-bg)">🏦</div>
+          <div class="hosp-info">
+            <h4>Sunshine Medical Center</h4>
+            <p>📍 Civil Lines, Central District</p>
+          </div>
+          <span class="hosp-avail open" style="margin-left:auto">● Open</span>
+        </div>
+        <div class="hosp-card-body">
+          <div style="font-size:12px;color:var(--text-3);margin-bottom:8px">Oncology & General · 320 beds · Est. 2008</div>
+          <div class="hosp-tags">
+            <span class="hosp-tag">🔬 Oncology</span>
+            <span class="hosp-tag">💊 General</span>
+            <span class="hosp-tag">🩸 Blood Bank</span>
+          </div>
+        </div>
+        <div class="hosp-stat-row">
+          <div class="hosp-stat"><div class="hosp-stat-num">77</div><div class="hosp-stat-lbl">Donations</div></div>
+          <div class="hosp-stat"><div class="hosp-stat-num">1</div><div class="hosp-stat-lbl">Active ER</div></div>
+          <div class="hosp-stat"><div class="hosp-stat-num">4.5⭐</div><div class="hosp-stat-lbl">Rating</div></div>
+        </div>
+      </div>
+
+      <div class="hosp-card" onclick="openHospProfile('aiims')">
+        <div class="hosp-card-header">
+          <div class="hosp-avatar" style="background:var(--blue-bg)">🏛️</div>
+          <div class="hosp-info">
+            <h4>AIIMS Branch</h4>
+            <p>📍 Health City, North Campus</p>
+          </div>
+          <span class="hosp-avail closed" style="margin-left:auto">● Closed</span>
+        </div>
+        <div class="hosp-card-body">
+          <div style="font-size:12px;color:var(--text-3);margin-bottom:8px">Research & Teaching · 900 beds · Est. 1972</div>
+          <div class="hosp-tags">
+            <span class="hosp-tag">🔬 Research</span>
+            <span class="hosp-tag">🩸 Blood Bank</span>
+            <span class="hosp-tag">🧬 Lab</span>
+          </div>
+        </div>
+        <div class="hosp-stat-row">
+          <div class="hosp-stat"><div class="hosp-stat-num">512</div><div class="hosp-stat-lbl">Donations</div></div>
+          <div class="hosp-stat"><div class="hosp-stat-num">1</div><div class="hosp-stat-lbl">Active ER</div></div>
+          <div class="hosp-stat"><div class="hosp-stat-num">4.7⭐</div><div class="hosp-stat-lbl">Rating</div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════ PAGE: REWARDS ══════════ -->
+  <div class="page" id="p-rewards">
+    <div class="sec-title">Achievements & Badges</div>
+    <div class="sec-sub">Your donation milestones and gamification rewards</div>
+
+    <div class="hero" style="margin-bottom:22px">
+      <div class="hero-text">
+        <h2>🏆 1,200 Points Earned</h2>
+        <p>You're 300 points away from Platinum Donor tier. Keep donating to unlock exclusive rewards and certificates!</p>
+        <div style="margin-top:12px;background:rgba(255,255,255,.15);padding:9px 14px;border-radius:9px;font-size:12px;color:rgba(255,255,255,.9);display:inline-block">
+          Platinum Progress: ████████████░░░ &nbsp;1200 / 1500
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button class="btn btn-white">🎁 Redeem Points</button>
+      </div>
+    </div>
+
+    <div class="rewards-grid">
+      <div class="reward-card earned"><div class="r-ico">🩸</div><div class="r-name">First Drop</div><div class="r-desc">First donation done</div></div>
+      <div class="reward-card earned"><div class="r-ico">🌟</div><div class="r-name">5× Donor</div><div class="r-desc">Donated 5 times</div></div>
+      <div class="reward-card earned"><div class="r-ico">🏆</div><div class="r-name">Champion</div><div class="r-desc">10 donations</div></div>
+      <div class="reward-card earned"><div class="r-ico">❤️</div><div class="r-name">Life Saver</div><div class="r-desc">Helped 30+ patients</div></div>
+      <div class="reward-card locked"><div class="r-ico">💎</div><div class="r-name">Diamond</div><div class="r-desc">20 donations needed</div></div>
+      <div class="reward-card locked"><div class="r-ico">🦅</div><div class="r-name">Eagle Blood</div><div class="r-desc">Donate in 3 cities</div></div>
+      <div class="reward-card locked"><div class="r-ico">👑</div><div class="r-name">Blood King</div><div class="r-desc">50 donations needed</div></div>
+      <div class="reward-card locked"><div class="r-ico">🌍</div><div class="r-name">World Changer</div><div class="r-desc">100 lives helped</div></div>
+    </div>
+  </div>
+
+  <!-- ══════════ PAGE: HISTORY ══════════ -->
+  <div class="page" id="p-history">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:20px">
+      <div>
+        <div class="sec-title">Donation History</div>
+        <div class="sec-sub">Complete record of all your blood donations</div>
+      </div>
+      <button class="btn btn-red btn-sm">⬇ Download All Certificates</button>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>All Donations</h3><span style="font-size:12px;color:var(--text-3)">12 records</span></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Date</th><th>Hospital</th><th>Blood Group</th><th>Units</th><th>Type</th><th>Certificate</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="mono" style="color:var(--text-3)">#012</td><td class="mono">20 Apr 2025</td><td>City Hospital</td><td><strong style="color:var(--red)">O+</strong></td><td>450 ml</td><td><span class="badge info">Booked</span></td><td><a style="color:var(--blue);font-weight:700;cursor:pointer;font-size:12px">📄 Download</a></td></tr>
+            <tr><td class="mono" style="color:var(--text-3)">#011</td><td class="mono">10 Nov 2024</td><td>Red Cross Hospital</td><td><strong style="color:var(--red)">O+</strong></td><td>450 ml</td><td><span class="badge info">Booked</span></td><td><a style="color:var(--blue);font-weight:700;cursor:pointer;font-size:12px">📄 Download</a></td></tr>
+            <tr><td class="mono" style="color:var(--text-3)">#010</td><td class="mono">05 Aug 2024</td><td>Life Care Hospital</td><td><strong style="color:var(--red)">O+</strong></td><td>450 ml</td><td><span class="badge done">Walk-in</span></td><td><a style="color:var(--blue);font-weight:700;cursor:pointer;font-size:12px">📄 Download</a></td></tr>
+            <tr><td class="mono" style="color:var(--text-3)">#009</td><td class="mono">12 Apr 2024</td><td>City Hospital</td><td><strong style="color:var(--red)">O+</strong></td><td>450 ml</td><td><span class="badge info">Booked</span></td><td><a style="color:var(--blue);font-weight:700;cursor:pointer;font-size:12px">📄 Download</a></td></tr>
+            <tr><td class="mono" style="color:var(--text-3)">#008</td><td class="mono">18 Jan 2024</td><td>Sunshine Medical</td><td><strong style="color:var(--red)">O+</strong></td><td>450 ml</td><td><span class="badge info">Booked</span></td><td><a style="color:var(--blue);font-weight:700;cursor:pointer;font-size:12px">📄 Download</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- Bottom Nav (mobile) -->
+<nav class="bottom-nav">
+  <div class="bn-items">
+    <div class="bn-item active" onclick="go('dashboard',this,'bn')"><div class="bn-ico">🏠</div>Home</div>
+    <div class="bn-item" onclick="go('emergency',this,'bn')"><div class="bn-ico">🚨</div>Emergency</div>
+    <div class="bn-item" onclick="go('hospitals',this,'bn')"><div class="bn-ico">🏥</div>Hospitals</div>
+    <div class="bn-item" onclick="go('profile',this,'bn')"><div class="bn-ico">👤</div>Profile</div>
+  </div>
+</nav>
+
+<!-- MODAL: Add Health Record -->
+<div class="overlay" id="modal-health">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>➕ Add Health Record</h3>
+      <button class="close-btn" onclick="closeModal('modal-health')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="fg"><label>Hemoglobin (g/dL)</label><input type="number" placeholder="e.g. 13.5" step="0.1"></div>
+        <div class="fg"><label>Weight (kg)</label><input type="number" placeholder="e.g. 65"></div>
+        <div class="fg"><label>Systolic BP</label><input type="number" placeholder="e.g. 120"></div>
+        <div class="fg"><label>Diastolic BP</label><input type="number" placeholder="e.g. 80"></div>
+        <div class="fg full"><label>Record Date</label><input type="date"></div>
+        <div class="fg full"><label>Notes (optional)</label><input type="text" placeholder="Any additional remarks..."></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-health')">Cancel</button>
+      <button class="btn btn-red btn-sm" onclick="closeModal('modal-health')">💾 Save Record</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Book Appointment -->
+<div class="overlay" id="modal-appt">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>📅 Book New Appointment</h3>
+      <button class="close-btn" onclick="closeModal('modal-appt')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="fg full"><label>Select Hospital</label>
+          <select>
+            <option>— Choose a hospital —</option>
+            <option>City Hospital — Sector 4</option>
+            <option>Red Cross Hospital — Sector 2</option>
+            <option>Life Care Hospital — Sector 9</option>
+            <option>Sunshine Medical Center</option>
+          </select>
+        </div>
+        <div class="fg"><label>Preferred Date</label><input type="date"></div>
+        <div class="fg"><label>Time Slot</label>
+          <select>
+            <option>09:00 AM</option><option>10:00 AM</option><option>11:00 AM</option><option>02:00 PM</option><option>03:00 PM</option>
+          </select>
+        </div>
+        <div class="fg full"><label>Special Notes</label><input type="text" placeholder="Any requirements or notes..."></div>
+      </div>
+      <div style="background:var(--red-faint);border-radius:9px;padding:11px 13px;margin-top:12px;font-size:12.5px;color:var(--red)">
+        ℹ️ Last donation: <strong>20 Apr 2025</strong>. Minimum gap is <strong>56 days</strong>. You'll be eligible from <strong>15 Jun 2025</strong>.
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-appt')">Cancel</button>
+      <button class="btn btn-red btn-sm" onclick="closeModal('modal-appt')">📅 Confirm Booking</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ HOSPITAL PROFILE PANEL ══════ -->
+<div class="hosp-profile-overlay" id="hosp-profile-overlay" onclick="closeHospProfile(event)">
+  <div class="hosp-profile-panel" id="hosp-profile-panel">
+    <div class="hpp-header">
+      <div class="hpp-close">
+        <span>Hospital Profile</span>
+        <button class="hpp-close-btn" onclick="closeHospProfile(true)">✕</button>
+      </div>
+      <div class="hpp-identity">
+        <div class="hpp-av" id="hpp-av">🏥</div>
+        <div>
+          <div class="hpp-name" id="hpp-name">City Hospital</div>
+          <div class="hpp-sub" id="hpp-sub">Sector 4 · Multi-speciality</div>
+        </div>
+      </div>
+    </div>
+    <div class="hpp-body">
+      <div id="hpp-content"><!-- dynamic --></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ DONOR PROFILE MODAL ══════ -->
+<div class="donor-profile-overlay" id="donor-profile-overlay" onclick="closeDonorProfile(event)">
+  <div class="donor-profile-modal">
+    <div class="dpm-header">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:rgba(255,255,255,.5)">Donor Profile</span>
+        <button class="hpp-close-btn" onclick="closeDonorProfile(true)">✕</button>
+      </div>
+      <div class="dpm-identity">
+        <div class="dpm-av">RD</div>
+        <div>
+          <div style="font-family:'Sora',sans-serif;font-size:20px;font-weight:800;color:#fff;margin-bottom:3px">Rahul Donor</div>
+          <div style="font-size:12px;color:rgba(255,255,255,.65)">rahuldonor@email.com · Donor ID #D-0042</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+            <span class="p-chip">🩸 O+</span>
+            <span class="p-chip">✅ Verified</span>
+            <span class="p-chip">🏆 Champion</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="dpm-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px">
+        <div class="card"><div class="card-body" style="text-align:center;padding:18px 12px">
+          <div style="font-family:'Sora',sans-serif;font-size:32px;font-weight:800;color:var(--red)">12</div>
+          <div style="font-size:11px;color:var(--text-3);margin-top:3px">Total Donations</div>
+        </div></div>
+        <div class="card"><div class="card-body" style="text-align:center;padding:18px 12px">
+          <div style="font-family:'Sora',sans-serif;font-size:32px;font-weight:800;color:var(--green)">36</div>
+          <div style="font-size:11px;color:var(--text-3);margin-top:3px">Lives Helped</div>
+        </div></div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-head"><h3>Personal Details</h3></div>
+        <div class="card-body">
+          <div class="p-field"><span class="p-lbl">Full Name</span><span class="p-val">Rahul Donor</span></div>
+          <div class="p-field"><span class="p-lbl">Age</span><span class="p-val">28 years</span></div>
+          <div class="p-field"><span class="p-lbl">Blood Group</span><span class="p-val" style="color:var(--red)">O+ Positive</span></div>
+          <div class="p-field"><span class="p-lbl">Last Donation</span><span class="p-val">20 Apr 2025</span></div>
+          <div class="p-field"><span class="p-lbl">Next Eligible</span><span class="p-val" style="color:var(--green)">15 Jun 2025</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Health Snapshot</h3></div>
+        <div class="card-body">
+          <div class="p-field"><span class="p-lbl">Hemoglobin</span><span class="p-val" style="color:var(--red)">13.8 g/dL ✓</span></div>
+          <div class="p-field"><span class="p-lbl">Blood Pressure</span><span class="p-val">120/80 mmHg ✓</span></div>
+          <div class="p-field"><span class="p-lbl">Weight</span><span class="p-val">65 kg ✓</span></div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:18px;gap:9px">
+        <button class="btn btn-ghost btn-sm" onclick="closeDonorProfile(true)">Close</button>
+        <button class="btn btn-red btn-sm" onclick="go('profile',null);closeDonorProfile(true)">✏️ Edit Profile</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ MODAL: Add / Edit Emergency Request ══════ -->
+<div class="overlay" id="modal-er-add">
+  <div class="modal modal-lg">
+    <div class="modal-head">
+      <h3 id="modal-er-title">🚨 Post Emergency Blood Request</h3>
+      <button class="close-btn" onclick="closeModal('modal-er-add')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="fg full"><label>Hospital Name</label>
+          <select id="er-hospital">
+            <option value="">— Select Hospital —</option>
+            <option>City Hospital — Sector 4</option>
+            <option>Red Cross Hospital — Sector 2</option>
+            <option>Life Care Hospital — Sector 9</option>
+            <option>Sunshine Medical Center</option>
+            <option>AIIMS Branch — Health City</option>
+          </select>
+        </div>
+        <div class="fg"><label>Blood Group Required</label>
+          <select id="er-blood">
+            <option>O+</option><option>O-</option><option>A+</option><option>A-</option>
+            <option>B+</option><option>B-</option><option>AB+</option><option>AB-</option>
+          </select>
+        </div>
+        <div class="fg"><label>Urgency Level</label>
+          <select id="er-urgency">
+            <option value="critical">🔴 Critical (within hours)</option>
+            <option value="urgent">🟠 Urgent (within 24hrs)</option>
+            <option value="normal">🔵 Standard (within 72hrs)</option>
+          </select>
+        </div>
+        <div class="fg"><label>Units Needed</label>
+          <input type="number" id="er-units" placeholder="e.g. 3" min="1" max="20">
+        </div>
+        <div class="fg"><label>Department</label>
+          <input type="text" id="er-dept" placeholder="e.g. ICU, Maternity, Cardiac">
+        </div>
+        <div class="fg full"><label>Patient Condition / Notes</label>
+          <input type="text" id="er-notes" placeholder="e.g. Post-surgery patient in ICU">
+        </div>
+        <div class="fg"><label>Deadline</label>
+          <input type="datetime-local" id="er-deadline">
+        </div>
+        <div class="fg"><label>Contact Number</label>
+          <input type="tel" id="er-contact" placeholder="+91 98000 00000">
+        </div>
+      </div>
+      <div style="background:var(--red-faint);border-radius:9px;padding:10px 13px;margin-top:14px;font-size:12px;color:var(--red)">
+        ⚠️ Emergency requests are visible to all verified donors in the network. Please ensure accuracy before posting.
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-er-add')">Cancel</button>
+      <button class="btn btn-red btn-sm" onclick="saveER()">🚨 Post Emergency Request</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ MODAL: Add / Edit Hospital ══════ -->
+<div class="overlay" id="modal-hosp-add">
+  <div class="modal modal-lg">
+    <div class="modal-head">
+      <h3 id="modal-hosp-title">🏥 Register New Hospital</h3>
+      <button class="close-btn" onclick="closeModal('modal-hosp-add')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="fg full"><label>Hospital Name</label>
+          <input type="text" id="hosp-name" placeholder="e.g. Metro General Hospital">
+        </div>
+        <div class="fg full"><label>Address</label>
+          <input type="text" id="hosp-addr" placeholder="Full address including sector/area">
+        </div>
+        <div class="fg"><label>Hospital Type</label>
+          <select id="hosp-type">
+            <option>Multi-speciality</option>
+            <option>Trauma / Emergency</option>
+            <option>Maternity</option>
+            <option>Cardiac</option>
+            <option>Oncology</option>
+            <option>Research & Teaching</option>
+            <option>General</option>
+          </select>
+        </div>
+        <div class="fg"><label>Bed Count</label>
+          <input type="number" id="hosp-beds" placeholder="e.g. 300">
+        </div>
+        <div class="fg"><label>Contact Number</label>
+          <input type="tel" id="hosp-phone" placeholder="+91 00000 00000">
+        </div>
+        <div class="fg"><label>Email Address</label>
+          <input type="email" id="hosp-email" placeholder="admin@hospital.in">
+        </div>
+        <div class="fg full"><label>Blood Bank Available</label>
+          <select id="hosp-bb">
+            <option>Yes — 24/7 Blood Bank</option>
+            <option>Yes — Limited Hours</option>
+            <option>No Blood Bank</option>
+          </select>
+        </div>
+        <div class="fg full"><label>Facilities (comma separated)</label>
+          <input type="text" id="hosp-facilities" placeholder="e.g. ICU, Emergency, Trauma, OT">
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-hosp-add')">Cancel</button>
+      <button class="btn btn-red btn-sm" onclick="saveHospital()">🏥 Register Hospital</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ CONFIRM DIALOG ══════ -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <div class="confirm-ico" id="confirm-ico">🗑️</div>
+    <h3 id="confirm-title">Delete Request?</h3>
+    <p id="confirm-msg">This action cannot be undone. The emergency request will be permanently removed.</p>
+    <div class="confirm-actions">
+      <button class="btn btn-ghost btn-sm" onclick="closeConfirm()">Cancel</button>
+      <button class="btn btn-red btn-sm" id="confirm-ok" onclick="confirmAction()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ TOAST STACK ══════ -->
+<div class="toast-stack" id="toast-stack"></div>
+
+<!-- ══════ FOOTER ══════ -->
+<footer class="portal-footer">
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand">
+        <div class="footer-brand-icon">🩸</div>
+        <span class="footer-brand-name">Blood Healthcare System</span>
+      </div>
+      <div style="margin-bottom:6px">Donor Portal · Version 2.1.0 &nbsp;·&nbsp; Serving donors since 2020</div>
+      <div class="footer-license">
+        <strong>MIT License</strong> — Copyright © 2025 Blood Healthcare Consortium.<br>
+        Permission is granted, free of charge, to any person obtaining a copy of this software and associated documentation files to deal in the software without restriction — including the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies — subject to the following condition: the above copyright notice and this permission notice shall be included in all copies or substantial portions of the software.<br><br>
+        THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY.
+      </div>
+    </div>
+    <div class="footer-links">
+      <strong style="color:rgba(255,255,255,.5);font-size:11px;display:block;margin-bottom:6px">LINKS</strong>
+      <a onclick="go('dashboard',null)">Dashboard</a>
+      <a onclick="go('emergency',null)">Emergency Requests</a>
+      <a onclick="go('hospitals',null)">Hospitals</a>
+      <a onclick="go('history',null)">Donation History</a>
+      <a onclick="go('rewards',null)">Achievements</a>
+      <a>Privacy Policy</a>
+      <a>Terms of Service</a>
+      <a>Contact Support</a>
+    </div>
+  </div>
+  <div class="footer-copy">
+    <span>© 2025 Blood Healthcare Consortium. All rights reserved.</span>
+    <span class="footer-version">v2.1.0-stable</span>
+  </div>
+</footer>
+
+<script>
+// ─── PAGE MAP ───
+const pageMap = {
+  dashboard:    'Dashboard',
+  health:       'Health Records',
+  appointments: 'Appointments',
+  profile:      'My Profile',
+  rewards:      'Achievements',
+  history:      'Donation History',
+  emergency:    '🚨 Emergency Requests',
+  hospitals:    'Partner Hospitals',
+};
+
+function go(id, el, type) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const pg = document.getElementById('p-' + id);
+  if (pg) pg.classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(n => {
+    if (n.getAttribute('onclick') && n.getAttribute('onclick').includes("'"+id+"'")) n.classList.add('active');
+  });
+  if (type === 'bn') {
+    document.querySelectorAll('.bn-item').forEach(b => b.classList.remove('active'));
+    if (el) el.classList.add('active');
+  }
+  document.getElementById('page-heading').textContent = pageMap[id] || id;
+  closeSidebar();
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+function switchTab(el) {
+  el.closest('.tabs-row').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('backdrop').classList.add('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('backdrop').classList.remove('open');
+}
+
+// ─── TOAST ───
+function toast(msg, type='success') {
+  const icons = { success:'✅', error:'❌', info:'ℹ️' };
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span class="toast-icon">${icons[type]||'ℹ️'}</span>${msg}`;
+  document.getElementById('toast-stack').appendChild(el);
+  setTimeout(() => { el.style.opacity='0'; el.style.transition='opacity .4s'; setTimeout(()=>el.remove(),400); }, 3200);
+}
+
+// ─── CONFIRM DIALOG ───
+let _confirmCallback = null;
+function showConfirm(title, msg, ico, okLabel, cb) {
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-msg').textContent = msg;
+  document.getElementById('confirm-ico').textContent = ico || '🗑️';
+  document.getElementById('confirm-ok').textContent = okLabel || 'Confirm';
+  _confirmCallback = cb;
+  document.getElementById('confirm-overlay').classList.add('open');
+}
+function closeConfirm() { document.getElementById('confirm-overlay').classList.remove('open'); _confirmCallback=null; }
+function confirmAction() { if(_confirmCallback) _confirmCallback(); closeConfirm(); }
+
+// ─── EMERGENCY REQUEST CRUD ───
+function respondER(id) {
+  toast(`Response sent for request ${id} — hospital will contact you shortly.`, 'success');
+}
+function editER(id) {
+  document.getElementById('modal-er-title').textContent = '✏️ Edit Emergency Request — ' + id;
+  document.getElementById('er-units').value = '';
+  document.getElementById('er-dept').value = '';
+  document.getElementById('er-notes').value = '';
+  openModal('modal-er-add');
+}
+function deleteER(id) {
+  showConfirm(
+    'Delete Request?',
+    `Emergency request ${id} will be permanently removed. Hospitals who saw it won't be notified.`,
+    '🗑️', 'Delete',
+    () => {
+      const card = document.querySelector(`[data-id="${id}"]`);
+      if (card) { card.style.transition='all .3s'; card.style.opacity='0'; card.style.transform='scale(.95)'; setTimeout(()=>card.remove(),300); }
+      toast(`Emergency request ${id} deleted.`, 'error');
+    }
+  );
+}
+function saveER() {
+  const hospital = document.getElementById('er-hospital').value;
+  const blood = document.getElementById('er-blood').value;
+  const units = document.getElementById('er-units').value;
+  if (!hospital || !units) { toast('Please fill all required fields.', 'error'); return; }
+  closeModal('modal-er-add');
+  toast(`Emergency request for ${blood} posted to ${hospital.split('—')[0].trim()}!`, 'success');
+}
+
+// ─── HOSPITAL CRUD ───
+function saveHospital() {
+  const name = document.getElementById('hosp-name').value;
+  if (!name) { toast('Please enter a hospital name.', 'error'); return; }
+  closeModal('modal-hosp-add');
+  toast(`${name} has been registered in the network!`, 'success');
+}
+
+// ─── ER FILTER ───
+function filterER(el, type) {
+  document.querySelectorAll('.er-filter-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.er-card').forEach(card => {
+    const matchUrgency = type === 'all' || card.dataset.urgency === type;
+    const matchBlood = !['O+','O-','A+','A-','B+','B-','AB+','AB-'].includes(type) || card.dataset.blood === type;
+    const show = ['all','critical','urgent','normal'].includes(type) ? matchUrgency : matchBlood;
+    card.style.display = show ? '' : 'none';
+  });
+}
+
+// ─── HOSPITAL PROFILE DATA ───
+const hospData = {
+  city: {
+    av: '🏥', name: 'City Hospital', sub: 'Sector 4 · Multi-speciality · Est. 1989',
+    rows: [
+      ['Address','123, Main Street, Sector 4'],
+      ['Type','Multi-speciality'],
+      ['Beds','450'],
+      ['Phone','+91 98001 11001'],
+      ['Email','admin@cityhospital.in'],
+      ['Hours','24 / 7 — Always Open'],
+      ['Blood Bank','✅ 24/7 Blood Bank Available'],
+      ['Rating','⭐ 4.8 / 5 (284 reviews)'],
+    ],
+    blood: [
+      {type:'O+',units:12,level:'available'},{type:'O-',units:2,level:'low'},
+      {type:'A+',units:8,level:'available'},{type:'A-',units:0,level:'out'},
+      {type:'B+',units:15,level:'available'},{type:'B-',units:1,level:'low'},
+      {type:'AB+',units:6,level:'available'},{type:'AB-',units:3,level:'low'},
+    ],
+    er: [{blood:'O+',dept:'Trauma / Emergency',deadline:'6 hrs'}],
+  },
+  redcross: {
+    av: '🏨', name: 'Red Cross Hospital', sub: 'Sector 2 · Maternity & Trauma · Est. 1995',
+    rows: [
+      ['Address','Red Cross Road, Sector 2'],
+      ['Type','Maternity & Trauma'],
+      ['Beds','280'],
+      ['Phone','+91 98001 22002'],
+      ['Email','admin@redcross.in'],
+      ['Hours','24 / 7 Emergency'],
+      ['Blood Bank','✅ 24/7 Blood Bank Available'],
+      ['Rating','⭐ 4.6 / 5 (176 reviews)'],
+    ],
+    blood: [
+      {type:'O+',units:5,level:'available'},{type:'O-',units:0,level:'out'},
+      {type:'A+',units:10,level:'available'},{type:'A-',units:4,level:'available'},
+      {type:'B+',units:7,level:'available'},{type:'B-',units:0,level:'out'},
+      {type:'AB+',units:2,level:'low'},{type:'AB-',units:1,level:'low'},
+    ],
+    er: [{blood:'O-',dept:'Maternity / OT',deadline:'3 hrs'}],
+  },
+  lifecare: {
+    av: '🏪', name: 'Life Care Hospital', sub: 'Sector 9 · Cardiac & Neuro · Est. 2001',
+    rows: [
+      ['Address','LifeCare Complex, Sector 9'],
+      ['Type','Cardiac & Neuro'],
+      ['Beds','380'],
+      ['Phone','+91 98001 33003'],
+      ['Email','admin@lifecare.in'],
+      ['Hours','24 / 7 — Always Open'],
+      ['Blood Bank','✅ 24/7 Blood Bank Available'],
+      ['Rating','⭐ 4.9 / 5 (312 reviews)'],
+    ],
+    blood: [
+      {type:'O+',units:18,level:'available'},{type:'O-',units:5,level:'available'},
+      {type:'A+',units:0,level:'out'},{type:'A-',units:2,level:'low'},
+      {type:'B+',units:9,level:'available'},{type:'B-',units:3,level:'low'},
+      {type:'AB+',units:11,level:'available'},{type:'AB-',units:0,level:'out'},
+    ],
+    er: [{blood:'A+',dept:'Cardiac Surgery',deadline:'12 hrs'}],
+  },
+  sunshine: {
+    av: '🏦', name: 'Sunshine Medical Center', sub: 'Civil Lines · Oncology & General · Est. 2008',
+    rows: [
+      ['Address','Civil Lines, Central District'],
+      ['Type','Oncology & General'],
+      ['Beds','320'],
+      ['Phone','+91 98001 44004'],
+      ['Email','admin@sunshine.in'],
+      ['Hours','7 AM – 10 PM (Emergency 24/7)'],
+      ['Blood Bank','✅ Blood Bank — Limited Hours'],
+      ['Rating','⭐ 4.5 / 5 (98 reviews)'],
+    ],
+    blood: [
+      {type:'O+',units:6,level:'available'},{type:'O-',units:1,level:'low'},
+      {type:'A+',units:4,level:'available'},{type:'A-',units:0,level:'out'},
+      {type:'B+',units:0,level:'out'},{type:'B-',units:2,level:'low'},
+      {type:'AB+',units:8,level:'available'},{type:'AB-',units:3,level:'low'},
+    ],
+    er: [{blood:'B+',dept:'Oncology',deadline:'24 hrs'}],
+  },
+  aiims: {
+    av: '🏛️', name: 'AIIMS Branch', sub: 'Health City · Research & Teaching · Est. 1972',
+    rows: [
+      ['Address','Health City, North Campus'],
+      ['Type','Research & Teaching'],
+      ['Beds','900'],
+      ['Phone','+91 98001 55005'],
+      ['Email','admin@aiims-branch.in'],
+      ['Hours','Mon–Sat 8AM–8PM · Emergency 24/7'],
+      ['Blood Bank','✅ 24/7 Advanced Blood Bank'],
+      ['Rating','⭐ 4.7 / 5 (521 reviews)'],
+    ],
+    blood: [
+      {type:'O+',units:30,level:'available'},{type:'O-',units:12,level:'available'},
+      {type:'A+',units:25,level:'available'},{type:'A-',units:8,level:'available'},
+      {type:'B+',units:20,level:'available'},{type:'B-',units:6,level:'available'},
+      {type:'AB+',units:0,level:'out'},{type:'AB-',units:2,level:'low'},
+    ],
+    er: [{blood:'AB+',dept:'Blood Bank Replenishment',deadline:'72 hrs'}],
+  },
+};
+
+function openHospProfile(id) {
+  const d = hospData[id];
+  if (!d) return;
+  document.getElementById('hpp-av').textContent = d.av;
+  document.getElementById('hpp-name').textContent = d.name;
+  document.getElementById('hpp-sub').textContent = d.sub;
+
+  const bloodCells = d.blood.map(b => `
+    <div class="ba-cell ${b.level}">
+      <div class="ba-type">${b.type}</div>
+      <div class="ba-units">${b.units > 0 ? b.units+' units' : 'Out of stock'}</div>
+    </div>`).join('');
+
+  const erItems = d.er.map(e => `
+    <div class="hpp-er-item">
+      <div class="hpp-er-left">
+        <div class="hpp-er-drop"><span>${e.blood}</span></div>
+        <div>
+          <div style="font-size:13px;font-weight:700">${e.blood} Blood — ${e.dept}</div>
+          <div style="font-size:11px;color:var(--text-3)">Deadline: ${e.deadline}</div>
+        </div>
+      </div>
+      <button class="btn btn-red btn-sm" onclick="toast('Response sent for ${d.name}!','success')">Respond</button>
+    </div>`).join('');
+
+  const infoRows = d.rows.map(r => `
+    <div class="hpp-row"><span class="hpp-lbl">${r[0]}</span><span class="hpp-val">${r[1]}</span></div>`).join('');
+
+  document.getElementById('hpp-content').innerHTML = `
+    <div class="hpp-section">
+      <div class="hpp-section-title">Hospital Information</div>
+      ${infoRows}
+    </div>
+    <div class="hpp-section">
+      <div class="hpp-section-title">Blood Availability</div>
+      <div style="display:flex;gap:7px;font-size:10.5px;margin-bottom:10px;flex-wrap:wrap">
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:var(--green);display:inline-block"></span>Available</span>
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:var(--amber);display:inline-block"></span>Low</span>
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:var(--red);display:inline-block"></span>Out of Stock</span>
+      </div>
+      <div class="blood-avail-grid">${bloodCells}</div>
+    </div>
+    <div class="hpp-section">
+      <div class="hpp-section-title">Active Emergency Requests</div>
+      <div class="hpp-er-list">${erItems}</div>
+    </div>
+    <div style="display:flex;gap:9px;margin-top:4px">
+      <button class="btn btn-red btn-sm" onclick="go('appointments',null);closeHospProfile(true);openModal('modal-appt')">📅 Book Appointment</button>
+      <button class="btn btn-ghost btn-sm" onclick="editHospital('${id}')">✏️ Edit Hospital</button>
+      <button class="btn btn-ghost btn-sm" onclick="deleteHospital('${id}')" style="color:var(--red)">🗑️ Remove</button>
+    </div>
+  `;
+  document.getElementById('hosp-profile-overlay').classList.add('open');
+}
+
+function closeHospProfile(force) {
+  if (force === true || force?.target === document.getElementById('hosp-profile-overlay'))
+    document.getElementById('hosp-profile-overlay').classList.remove('open');
+}
+
+function editHospital(id) {
+  document.getElementById('modal-hosp-title').textContent = '✏️ Edit Hospital — ' + hospData[id]?.name;
+  document.getElementById('hosp-name').value = hospData[id]?.name || '';
+  closeHospProfile(true);
+  openModal('modal-hosp-add');
+}
+function deleteHospital(id) {
+  closeHospProfile(true);
+  showConfirm('Remove Hospital?', `${hospData[id]?.name} will be removed from the network. All linked emergency requests will be archived.`, '🏥', 'Remove',
+    () => toast(`${hospData[id]?.name} removed from the network.`, 'error')
+  );
+}
+
+// ─── DONOR PROFILE ───
+function openDonorProfile() {
+  document.getElementById('donor-profile-overlay').classList.add('open');
+}
+function closeDonorProfile(force) {
+  if (force === true || force?.target === document.getElementById('donor-profile-overlay'))
+    document.getElementById('donor-profile-overlay').classList.remove('open');
+}
+// Make sidebar user card open donor profile
+document.querySelector('.sb-user').addEventListener('click', openDonorProfile);
+</script>
+</body>
+</html>

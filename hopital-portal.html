@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blood Healthcare System — Hospital Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #C01522;
+  --red-dark: #8B0D18;
+  --red-light: #E8192A;
+  --red-faint: #FFF0F0;
+  --red-border: #FACACC;
+  --sidebar-bg: #0A1628;
+  --sidebar-hover: rgba(255,255,255,0.06);
+  --sidebar-active: #1753D4;
+  --white: #FFFFFF;
+  --off-white: #F8F9FB;
+  --text: #0F1623;
+  --text-2: #4A5568;
+  --text-3: #9AA5B4;
+  --border: #E8ECF0;
+  --green: #0D9E5A;
+  --green-bg: #E8F8F0;
+  --amber: #D08B00;
+  --amber-bg: #FEF6E0;
+  --blue: #1753D4;
+  --blue-bg: #EBF0FF;
+  --blue-dark: #0F3A8C;
+  --orange: #D4580A;
+  --orange-bg: #FEF0E6;
+  --purple: #6D28D9;
+  --purple-bg: #EDE9FE;
+  --shadow-sm: 0 1px 4px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 20px rgba(0,0,0,0.08);
+  --shadow-blue: 0 8px 28px rgba(23,83,212,0.22);
+  --r: 14px;
+  --r-sm: 10px;
+  --sidebar-w: 238px;
+  --topbar-h: 64px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Space Grotesk', sans-serif; background: #EEF2F7; color: var(--text); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #CBD5E0; border-radius: 99px; }
+
+/* ── LAYOUT ── */
+.shell { display: flex; min-height: 100vh; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--sidebar-bg);
+  position: fixed; top: 0; left: 0;
+  height: 100vh;
+  display: flex; flex-direction: column;
+  z-index: 200;
+  transition: transform .28s cubic-bezier(.4,0,.2,1);
+}
+.sb-logo {
+  display: flex; align-items: center; gap: 11px;
+  padding: 22px 18px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.sb-logo-icon {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--red), var(--red-dark));
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(192,21,34,.35);
+}
+.sb-logo-text { font-family: 'Sora', sans-serif; font-size: 13.5px; font-weight: 700; color: #fff; line-height: 1.25; }
+.sb-logo-text small { display: block; font-size: 10.5px; font-weight: 400; color: rgba(255,255,255,.35); margin-top: 1px; }
+.sb-nav { flex: 1; padding: 14px 10px; overflow-y: auto; }
+.sb-section { font-size: 9px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; color: rgba(255,255,255,.22); padding: 14px 10px 6px; }
+.sb-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 10px;
+  color: rgba(255,255,255,.48); font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all .18s; margin-bottom: 1px;
+  text-decoration: none; position: relative;
+}
+.sb-item:hover { background: var(--sidebar-hover); color: rgba(255,255,255,.8); }
+.sb-item.active { background: var(--sidebar-active); color: #fff; box-shadow: 0 4px 14px rgba(23,83,212,.35); }
+.sb-item .ico { font-size: 15px; width: 18px; text-align: center; flex-shrink: 0; }
+.sb-badge { margin-left: auto; background: rgba(255,255,255,.15); color: #fff; font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 99px; }
+.sb-item.active .sb-badge { background: rgba(255,255,255,.25); }
+.sb-badge.red { background: var(--red); }
+.sb-footer { padding: 12px 10px 20px; border-top: 1px solid rgba(255,255,255,.07); }
+.sb-user { display: flex; align-items: center; gap: 9px; padding: 9px 10px; border-radius: 10px; cursor: pointer; transition: background .18s; }
+.sb-user:hover { background: rgba(255,255,255,.06); }
+.sb-avatar { width: 32px; height: 32px; background: linear-gradient(135deg, var(--blue), var(--blue-dark)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0; }
+.sb-user-name { font-size: 12.5px; font-weight: 600; color: #fff; }
+.sb-user-role { font-size: 10px; color: rgba(255,255,255,.32); margin-top: 1px; }
+
+/* ── MAIN ── */
+.main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+.topbar {
+  height: var(--topbar-h); background: var(--white);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 28px; position: sticky; top: 0; z-index: 100;
+}
+.topbar-l { display: flex; align-items: center; gap: 10px; }
+.hamburger { display: none; width: 36px; height: 36px; background: var(--off-white); border: 1px solid var(--border); border-radius: 8px; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; }
+.topbar-title { font-family: 'Sora', sans-serif; font-size: 17px; font-weight: 700; }
+.topbar-r { display: flex; align-items: center; gap: 10px; }
+.topbar-btn { width: 36px; height: 36px; background: var(--off-white); border: 1px solid var(--border); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; position: relative; transition: all .15s; }
+.topbar-btn:hover { border-color: var(--blue); background: var(--blue-bg); }
+.notif-pip { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; background: var(--red-light); border: 1.5px solid #fff; border-radius: 50%; }
+.hosp-pill { background: var(--blue); color: #fff; font-family: 'Sora', sans-serif; font-size: 12px; font-weight: 700; padding: 5px 13px; border-radius: 99px; box-shadow: 0 3px 10px rgba(23,83,212,.3); }
+
+/* ── PAGES ── */
+.page { display: none; padding: 24px 28px 60px; }
+.page.active { display: block; animation: fadeUp .25s ease; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+
+/* ── CARDS ── */
+.card { background: var(--white); border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; }
+.card-head { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.card-head h3 { font-family: 'Sora', sans-serif; font-size: 14.5px; font-weight: 700; }
+.card-link { font-size: 12px; font-weight: 600; color: var(--blue); cursor: pointer; text-decoration: none; }
+.card-link:hover { text-decoration: underline; }
+.card-body { padding: 18px 20px; }
+
+/* ── BADGES ── */
+.badge { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+.badge.ok { background: var(--green-bg); color: var(--green); }
+.badge.warn { background: var(--amber-bg); color: var(--amber); }
+.badge.info { background: var(--blue-bg); color: var(--blue); }
+.badge.red { background: #FFE4E6; color: var(--red); }
+.badge.done { background: #E0F2FE; color: #0369A1; }
+.badge.pending { background: var(--amber-bg); color: var(--amber); }
+.badge.approved { background: var(--green-bg); color: var(--green); }
+.badge.rejected { background: #FFE4E6; color: var(--red); }
+.badge.high { background: #FFE4E6; color: var(--red); }
+.badge.medium { background: var(--amber-bg); color: var(--amber); }
+.badge.low { background: var(--green-bg); color: var(--green); }
+.badge.completed { background: #E0F2FE; color: #0369A1; }
+
+/* ── BUTTONS ── */
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: var(--r-sm); font-size: 13px; font-weight: 700; cursor: pointer; border: none; font-family: 'Space Grotesk', sans-serif; transition: all .18s; text-decoration: none; white-space: nowrap; }
+.btn-blue { background: var(--blue); color: #fff; box-shadow: 0 3px 12px rgba(23,83,212,.22); }
+.btn-blue:hover { background: var(--blue-dark); transform: translateY(-1px); box-shadow: var(--shadow-blue); }
+.btn-red { background: var(--red); color: #fff; box-shadow: 0 3px 12px rgba(192,21,34,.22); }
+.btn-red:hover { background: var(--red-dark); transform: translateY(-1px); }
+.btn-green { background: var(--green); color: #fff; }
+.btn-green:hover { background: #0A7D47; transform: translateY(-1px); }
+.btn-ghost { background: var(--off-white); color: var(--text-2); border: 1px solid var(--border); }
+.btn-ghost:hover { border-color: var(--blue); color: var(--blue); }
+.btn-white { background: #fff; color: var(--blue); }
+.btn-white:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+.btn-outline-wh { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.28); }
+.btn-outline-wh:hover { background: rgba(255,255,255,.22); }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-xs { padding: 4px 9px; font-size: 11px; border-radius: 7px; }
+
+/* ── TABLE ── */
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+thead th { text-align: left; font-size: 10.5px; font-weight: 700; letter-spacing: .9px; text-transform: uppercase; color: var(--text-3); padding: 11px 16px; border-bottom: 1px solid var(--border); background: var(--off-white); white-space: nowrap; }
+tbody td { padding: 13px 16px; font-size: 13px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #F7F9FC; }
+.mono { font-family: monospace; font-size: 12px; }
+.tbl-icon { font-size: 14px; cursor: pointer; padding: 3px 5px; border-radius: 6px; transition: background .15s; }
+.tbl-icon:hover { background: var(--off-white); }
+
+/* ── FORMS ── */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-grid .full { grid-column: 1/-1; }
+.fg { display: flex; flex-direction: column; gap: 5px; }
+.fg label { font-size: 11.5px; font-weight: 700; color: var(--text-2); }
+.fg input, .fg select, .fg textarea { padding: 10px 13px; border: 1.5px solid var(--border); border-radius: var(--r-sm); font-size: 13px; font-family: 'Space Grotesk', sans-serif; background: var(--off-white); color: var(--text); outline: none; transition: border-color .18s; }
+.fg input:focus, .fg select:focus, .fg textarea:focus { border-color: var(--blue); background: #fff; }
+
+/* ── MODAL ── */
+.overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.42); z-index: 500; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(2px); }
+.overlay.open { display: flex; }
+.modal { background: var(--white); border-radius: 18px; width: 100%; max-width: 520px; box-shadow: 0 28px 80px rgba(0,0,0,.22); animation: mIn .22s ease; }
+@keyframes mIn { from { opacity:0; transform:scale(.96) translateY(10px); } to { opacity:1; transform:none; } }
+.modal-head { padding: 20px 22px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.modal-head h3 { font-family: 'Sora', sans-serif; font-size: 16px; font-weight: 700; }
+.close-btn { width: 30px; height: 30px; background: var(--off-white); border: 1px solid var(--border); border-radius: 7px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; transition: all .15s; }
+.close-btn:hover { background: var(--red-faint); border-color: var(--red); color: var(--red); }
+.modal-body { padding: 20px 22px; }
+.modal-foot { padding: 14px 22px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 9px; }
+
+/* section heading */
+.sec-title { font-family: 'Sora', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 2px; }
+.sec-sub { font-size: 12.5px; color: var(--text-3); margin-bottom: 20px; }
+
+/* ════════════════════════════
+   PAGE: DASHBOARD
+════════════════════════════ */
+.hero {
+  background: linear-gradient(120deg, #0A1628 0%, #1753D4 60%, #2563EB 100%);
+  border-radius: 18px; padding: 26px 28px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  margin-bottom: 22px; position: relative; overflow: hidden;
+}
+.hero::before { content:''; position:absolute; top:-50px; right:200px; width:180px; height:180px; border-radius:50%; background:rgba(255,255,255,.05); pointer-events:none; }
+.hero::after { content:''; position:absolute; bottom:-70px; right:80px; width:220px; height:220px; border-radius:50%; background:rgba(255,255,255,.04); pointer-events:none; }
+.hero-text { position:relative; z-index:1; }
+.hero-text h2 { font-family:'Sora',sans-serif; font-size:22px; font-weight:800; color:#fff; margin-bottom:6px; line-height:1.25; }
+.hero-text p { font-size:13px; color:rgba(255,255,255,.75); max-width:400px; line-height:1.55; }
+.hero-actions { display:flex; gap:9px; position:relative; z-index:1; flex-shrink:0; }
+
+.stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:22px; }
+.stat { background:var(--white); border:1px solid var(--border); border-radius:var(--r); padding:18px; transition:transform .18s, box-shadow .18s; }
+.stat:hover { transform:translateY(-2px); box-shadow:var(--shadow-md); }
+.stat-ico { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:17px; margin-bottom:13px; }
+.stat-val { font-family:'Sora',sans-serif; font-size:30px; font-weight:800; color:var(--text); line-height:1; }
+.stat-lbl { font-size:11.5px; color:var(--text-3); font-weight:500; margin-top:4px; }
+.stat-sub { display:inline-flex; align-items:center; gap:3px; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:99px; margin-top:8px; }
+
+.dash-grid { display:grid; grid-template-columns:1.4fr 1fr; gap:18px; margin-bottom:18px; }
+.dash-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+
+/* Alert item */
+.alert-item { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--border); }
+.alert-item:last-child { border-bottom:none; }
+.alert-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+.alert-dot.red { background:var(--red); box-shadow:0 0 6px rgba(192,21,34,.5); }
+.alert-dot.amber { background:var(--amber); box-shadow:0 0 6px rgba(208,139,0,.5); }
+.alert-dot.green { background:var(--green); }
+.alert-info { flex:1; }
+.alert-title { font-size:13px; font-weight:600; }
+.alert-sub { font-size:11.5px; color:var(--text-3); margin-top:2px; }
+.alert-time { font-size:10.5px; color:var(--text-3); white-space:nowrap; font-family:monospace; }
+
+/* Inventory mini bar */
+.inv-row { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--border); }
+.inv-row:last-child { border-bottom:none; }
+.inv-group { font-family:'Sora',sans-serif; font-size:13px; font-weight:700; color:var(--text); width:34px; flex-shrink:0; }
+.inv-bar-wrap { flex:1; background:var(--off-white); border-radius:4px; height:7px; overflow:hidden; }
+.inv-bar-fill { height:100%; border-radius:4px; }
+.inv-units { font-size:12px; font-weight:600; color:var(--text-2); width:32px; text-align:right; flex-shrink:0; }
+.inv-status { width:56px; text-align:right; flex-shrink:0; }
+
+/* ════════════════════════════
+   PAGE: BLOOD INVENTORY
+════════════════════════════ */
+.inv-cards { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:22px; }
+.inv-card { background:var(--white); border:1px solid var(--border); border-radius:var(--r); padding:18px; text-align:center; position:relative; overflow:hidden; transition:transform .18s, box-shadow .18s; }
+.inv-card:hover { transform:translateY(-2px); box-shadow:var(--shadow-md); }
+.inv-group-big { font-family:'Sora',sans-serif; font-size:26px; font-weight:800; color:var(--text); }
+.inv-units-big { font-family:'Sora',sans-serif; font-size:36px; font-weight:800; margin:4px 0; }
+.inv-lbl { font-size:11px; color:var(--text-3); }
+.inv-expiry { font-size:11px; color:var(--text-3); margin-top:6px; }
+.inv-corner { position:absolute; top:0; right:0; width:0; height:0; border-style:solid; }
+
+/* ════════════════════════════
+   PAGE: BLOOD REQUESTS
+════════════════════════════ */
+.req-tabs { display:flex; gap:3px; background:var(--off-white); border-radius:11px; padding:4px; width:fit-content; margin-bottom:20px; border:1px solid var(--border); }
+.req-tab { padding:7px 16px; border-radius:8px; font-size:12.5px; font-weight:600; cursor:pointer; color:var(--text-3); transition:all .18s; white-space:nowrap; }
+.req-tab.active { background:var(--white); color:var(--blue); box-shadow:0 2px 8px rgba(0,0,0,.07); }
+
+/* ════════════════════════════
+   PAGE: DONORS
+════════════════════════════ */
+.donor-card { background:var(--white); border:1px solid var(--border); border-radius:var(--r); padding:18px 20px; display:flex; align-items:center; gap:14px; margin-bottom:10px; transition:all .18s; }
+.donor-card:hover { box-shadow:var(--shadow-md); border-color:#CBD5E0; transform:translateY(-1px); }
+.donor-av { width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Sora',sans-serif; font-size:15px; font-weight:700; color:#fff; flex-shrink:0; }
+.donor-info { flex:1; min-width:0; }
+.donor-name { font-size:14px; font-weight:700; }
+.donor-meta { font-size:12px; color:var(--text-3); margin-top:2px; }
+.donor-actions { display:flex; gap:7px; align-items:center; flex-shrink:0; }
+
+/* ════════════════════════════
+   PAGE: APPOINTMENTS
+════════════════════════════ */
+.appt-row { display:grid; grid-template-columns:80px 1fr 140px 110px 100px; gap:12px; align-items:center; padding:14px 16px; border-bottom:1px solid var(--border); font-size:13px; transition:background .15s; }
+.appt-row:hover { background:var(--off-white); }
+.appt-row:last-child { border-bottom:none; }
+.appt-row.header { font-size:10.5px; font-weight:700; letter-spacing:.9px; text-transform:uppercase; color:var(--text-3); background:var(--off-white); padding:11px 16px; border-bottom:1px solid var(--border); border-radius:0; }
+
+/* ════════════════════════════
+   CHARTS (Pure CSS)
+════════════════════════════ */
+.bar-chart { display:flex; align-items:flex-end; gap:6px; height:80px; }
+.bc-bar { flex:1; border-radius:5px 5px 0 0; min-height:4px; transition:opacity .2s; cursor:pointer; position:relative; }
+.bc-bar:hover { opacity:.8; }
+.bc-labels { display:flex; gap:6px; margin-top:5px; }
+.bc-label { flex:1; text-align:center; font-size:9px; color:var(--text-3); }
+
+/* donut ring */
+.donut-wrap { position:relative; width:120px; height:120px; margin:0 auto; }
+.donut-svg { transform:rotate(-90deg); }
+.donut-center { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center; }
+.donut-num { font-family:'Sora',sans-serif; font-size:22px; font-weight:800; color:var(--text); line-height:1; }
+.donut-lbl { font-size:10px; color:var(--text-3); margin-top:2px; }
+.legend-row { display:flex; align-items:center; gap:7px; margin-bottom:7px; font-size:12px; }
+.legend-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+
+/* ── BOTTOM NAV ── */
+.bottom-nav { display:none; position:fixed; bottom:0; left:0; right:0; background:var(--white); border-top:1px solid var(--border); z-index:150; padding:8px 0 max(8px, env(safe-area-inset-bottom)); }
+.bn-items { display:flex; }
+.bn-item { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:4px 0; font-size:10px; font-weight:600; color:var(--text-3); cursor:pointer; transition:color .18s; }
+.bn-item .bn-ico { font-size:20px; }
+.bn-item.active { color:var(--blue); }
+
+/* ── SIDEBAR BACKDROP ── */
+.sb-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:199; }
+.sb-backdrop.open { display:block; }
+
+/* ── RESPONSIVE ── */
+@media (max-width:1100px) { .inv-cards { grid-template-columns:repeat(2,1fr); } }
+@media (max-width:900px) {
+  .sidebar { transform:translateX(-100%); }
+  .sidebar.open { transform:translateX(0); box-shadow:4px 0 40px rgba(0,0,0,.3); }
+  .main { margin-left:0; }
+  .hamburger { display:flex; }
+  .stats-row { grid-template-columns:repeat(2,1fr); }
+  .dash-grid, .dash-grid-2 { grid-template-columns:1fr; }
+  .inv-cards { grid-template-columns:repeat(2,1fr); }
+  .page { padding:18px 16px 80px; }
+  .topbar { padding:0 16px; }
+  .hero { flex-direction:column; align-items:flex-start; }
+  .hero-actions { flex-wrap:wrap; }
+  .bottom-nav { display:block; }
+  .appt-row { grid-template-columns:1fr 1fr; }
+  .appt-row.header span:nth-child(n+3) { display:none; }
+}
+@media (max-width:480px) {
+  .stats-row { grid-template-columns:1fr 1fr; gap:10px; }
+  .inv-cards { grid-template-columns:1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ═══ SIDEBAR ═══ -->
+<div class="sb-backdrop" id="backdrop" onclick="closeSidebar()"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-icon">🩸</div>
+    <div class="sb-logo-text">Blood Healthcare<small>Hospital Portal</small></div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section">Main</div>
+    <a class="sb-item active" onclick="go('dashboard',this)"><span class="ico">🏠</span>Dashboard</a>
+    <a class="sb-item" onclick="go('inventory',this)"><span class="ico">🧪</span>Blood Inventory<span class="sb-badge">8</span></a>
+    <a class="sb-item" onclick="go('requests',this)"><span class="ico">📋</span>Blood Requests<span class="sb-badge red">5</span></a>
+    <a class="sb-item" onclick="go('donors',this)"><span class="ico">👥</span>Donors</a>
+    <a class="sb-item" onclick="go('appointments',this)"><span class="ico">📅</span>Appointments</a>
+
+    <div class="sb-section" style="margin-top:6px">Reports</div>
+    <a class="sb-item" onclick="go('reports',this)"><span class="ico">📊</span>Analytics & Reports</a>
+
+    <div class="sb-section" style="margin-top:6px">System</div>
+    <a class="sb-item"><span class="ico">⚙️</span>Settings</a>
+    <a class="sb-item" style="color:rgba(255,120,120,.7)"><span class="ico">🚪</span>Logout</a>
+  </nav>
+  <div class="sb-footer">
+    <div class="sb-user">
+      <div class="sb-avatar">CH</div>
+      <div>
+        <div class="sb-user-name">City Hospital</div>
+        <div class="sb-user-role">Hospital Admin</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══ MAIN ═══ -->
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-l">
+      <div class="hamburger" onclick="openSidebar()">☰</div>
+      <div class="topbar-title" id="page-heading">Dashboard</div>
+    </div>
+    <div class="topbar-r">
+      <div class="topbar-btn" onclick="openModal('modal-stock')">➕</div>
+      <div class="topbar-btn" onclick="openModal('modal-request')">📋</div>
+      <div class="topbar-btn"><span>🔔</span><div class="notif-pip"></div></div>
+      <div class="hosp-pill">🏥 City Hospital</div>
+    </div>
+  </header>
+
+  <!-- ══════════ DASHBOARD ══════════ -->
+  <div class="page active" id="p-dashboard">
+
+    <div class="hero">
+      <div class="hero-text">
+        <h2>Good morning, City Hospital 🏥</h2>
+        <p>You have <strong>5 pending blood requests</strong> and <strong>2 critical low-stock alerts</strong> that need immediate attention today.</p>
+      </div>
+      <div class="hero-actions">
+        <button class="btn btn-white" onclick="go('requests',null)">📋 View Requests</button>
+        <button class="btn btn-outline-wh" onclick="go('inventory',null)">🧪 Check Inventory</button>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat">
+        <div class="stat-ico" style="background:var(--blue-bg)">👥</div>
+        <div class="stat-val">520</div>
+        <div class="stat-lbl">Registered Donors</div>
+        <div class="stat-sub" style="background:var(--green-bg);color:var(--green)">↑ +12 this month</div>
+      </div>
+      <div class="stat">
+        <div class="stat-ico" style="background:#FFE4E6">🩸</div>
+        <div class="stat-val">1,280</div>
+        <div class="stat-lbl">Total Donations</div>
+        <div class="stat-sub" style="background:var(--blue-bg);color:var(--blue)">All time record</div>
+      </div>
+      <div class="stat">
+        <div class="stat-ico" style="background:var(--amber-bg)">📋</div>
+        <div class="stat-val">5</div>
+        <div class="stat-lbl">Pending Requests</div>
+        <div class="stat-sub" style="background:#FFE4E6;color:var(--red)">⚠ Needs action</div>
+      </div>
+      <div class="stat">
+        <div class="stat-ico" style="background:var(--green-bg)">🧪</div>
+        <div class="stat-val">22</div>
+        <div class="stat-lbl">Partner Hospitals</div>
+        <div class="stat-sub" style="background:var(--green-bg);color:var(--green)">✓ Network active</div>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <!-- Alerts & Activity -->
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-head"><h3>🔔 Critical Alerts</h3><a class="card-link" onclick="go('inventory',null)">View All →</a></div>
+          <div class="card-body">
+            <div class="alert-item">
+              <div class="alert-dot red"></div>
+              <div class="alert-info">
+                <div class="alert-title">O− Blood Stock Critical</div>
+                <div class="alert-sub">Only 2 units remaining · Expiry: 22 Jul 2026</div>
+              </div>
+              <span class="badge red">Critical</span>
+            </div>
+            <div class="alert-item">
+              <div class="alert-dot red"></div>
+              <div class="alert-info">
+                <div class="alert-title">AB− Stock Almost Empty</div>
+                <div class="alert-sub">1 unit remaining · Needs immediate restock</div>
+              </div>
+              <span class="badge red">Critical</span>
+            </div>
+            <div class="alert-item">
+              <div class="alert-dot amber"></div>
+              <div class="alert-info">
+                <div class="alert-title">5 Blood Requests Pending</div>
+                <div class="alert-sub">2 marked High priority · Awaiting approval</div>
+              </div>
+              <span class="badge warn">Pending</span>
+            </div>
+            <div class="alert-item">
+              <div class="alert-dot amber"></div>
+              <div class="alert-info">
+                <div class="alert-title">A+ Units Expiring Soon</div>
+                <div class="alert-sub">8 units expire in 14 days — plan usage</div>
+              </div>
+              <span class="badge warn">Warning</span>
+            </div>
+            <div class="alert-item">
+              <div class="alert-dot green"></div>
+              <div class="alert-info">
+                <div class="alert-title">O+ Stock Replenished</div>
+                <div class="alert-sub">25 new units added · Expires: 10 Jul 2026</div>
+              </div>
+              <span class="badge ok">Restocked</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Requests -->
+        <div class="card">
+          <div class="card-head"><h3>Recent Blood Requests</h3><a class="card-link" onclick="go('requests',null)">View All →</a></div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Hospital</th><th>Blood</th><th>Units</th><th>Priority</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><strong>City Hospital</strong></td>
+                  <td><strong style="color:var(--red)">O+</strong></td>
+                  <td>10</td>
+                  <td><span class="badge high">High</span></td>
+                  <td><span class="badge pending">Pending</span></td>
+                  <td><button class="btn btn-green btn-xs">✓ Approve</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Red Cross</strong></td>
+                  <td><strong style="color:var(--red)">A+</strong></td>
+                  <td>12</td>
+                  <td><span class="badge medium">Medium</span></td>
+                  <td><span class="badge approved">Approved</span></td>
+                  <td><button class="btn btn-ghost btn-xs">View</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Life Care</strong></td>
+                  <td><strong style="color:var(--red)">B+</strong></td>
+                  <td>6</td>
+                  <td><span class="badge high">High</span></td>
+                  <td><span class="badge approved">Approved</span></td>
+                  <td><button class="btn btn-ghost btn-xs">View</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Sunshine</strong></td>
+                  <td><strong style="color:var(--red)">AB+</strong></td>
+                  <td>4</td>
+                  <td><span class="badge low">Low</span></td>
+                  <td><span class="badge completed">Completed</span></td>
+                  <td><button class="btn btn-ghost btn-xs">View</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Inventory + Donations chart -->
+      <div style="display:flex;flex-direction:column;gap:16px">
+
+        <!-- Inventory Quick View -->
+        <div class="card">
+          <div class="card-head"><h3>🧪 Blood Stock Overview</h3><a class="card-link" onclick="go('inventory',null)">Manage →</a></div>
+          <div class="card-body">
+            <div class="inv-row"><span class="inv-group">O+</span><div class="inv-bar-wrap"><div class="inv-bar-fill" style="width:83%;background:linear-gradient(90deg,#E8192A,#C01522)"></div></div><span class="inv-units">25</span><span class="inv-status"><span class="badge ok" style="font-size:9.5px">Good</span></span></div>
+            <div class="inv-row"><span class="inv-group">A+</span><div class="inv-bar-wrap"><div class="inv-bar-fill" style="width:60%;background:linear-gradient(90deg,#2563EB,#1753D4)"></div></div><span class="inv-units">18</span><span class="inv-status"><span class="badge ok" style="font-size:9.5px">Good</span></span></div>
+            <div class="inv-row"><span class="inv-group">B+</span><div class="inv-bar-wrap"><div class="inv-bar-fill" style="width:50%;background:linear-gradient(90deg,#059669,#0D9E5A)"></div></div><span class="inv-units">15</span><span class="inv-status"><span class="badge warn" style="font-size:9.5px">Low</span></span></div>
+            <div class="inv-row"><span class="inv-group">AB+</span><div class="inv-bar-wrap"><div class="inv-bar-fill" style="width:33%;background:linear-gradient(90deg,#7C3AED,#6D28D9)"></div></div><span class="inv-units">10</span><span class="inv-status"><span class="badge warn" style="font-size:9.5px">Low</span></span></div>
+            <div class="inv-row"><span class="inv-group">O−</span><div class="inv-bar-wrap"><div class="inv-bar-fill" style="width:7%;background:linear-gradient(90deg,#EF4444,#DC2626)"></div></div><span class="inv-units">2</span><span class="inv-status"><span class="badge red" style="font-size:9.5px">Critical</span></span></div>
+            <div class="inv-row"><span class="inv-group">A−</span><div class="inv-bar-wrap"><div class="inv-bar-fill" style="width:20%;background:linear-gradient(90deg,#F59E0B,#D97706)"></div></div><span class="inv-units">6</span><span class="inv-status"><span class="badge warn" style="font-size:9.5px">Low</span></span></div>
+            <div class="inv-row"><span class="inv-group">B−</span><div class="inv-bar-wrap"><div class="inv-bar-fill" style="width:20%;background:linear-gradient(90deg,#10B981,#059669)"></div></div><span class="inv-units">6</span><span class="inv-status"><span class="badge warn" style="font-size:9.5px">Low</span></span></div>
+            <div class="inv-row"><span class="inv-group">AB−</span><div class="inv-bar-wrap"><div class="inv-bar-fill" style="width:3%;background:linear-gradient(90deg,#EF4444,#DC2626)"></div></div><span class="inv-units">1</span><span class="inv-status"><span class="badge red" style="font-size:9.5px">Critical</span></span></div>
+          </div>
+        </div>
+
+        <!-- Donations this year chart -->
+        <div class="card">
+          <div class="card-head"><h3>📈 Donations This Year</h3></div>
+          <div class="card-body">
+            <div class="bar-chart">
+              <div class="bc-bar" style="height:55%;background:linear-gradient(180deg,#60A5FA,#1753D4)"></div>
+              <div class="bc-bar" style="height:40%;background:linear-gradient(180deg,#60A5FA,#1753D4)"></div>
+              <div class="bc-bar" style="height:70%;background:linear-gradient(180deg,#60A5FA,#1753D4)"></div>
+              <div class="bc-bar" style="height:90%;background:linear-gradient(180deg,#60A5FA,#1753D4)"></div>
+              <div class="bc-bar" style="height:60%;background:linear-gradient(180deg,#60A5FA,#1753D4)"></div>
+              <div class="bc-bar" style="height:100%;background:linear-gradient(180deg,#60A5FA,#1753D4)"></div>
+              <div class="bc-bar" style="height:75%;background:linear-gradient(180deg,#60A5FA,#1753D4);opacity:.35"></div>
+              <div class="bc-bar" style="height:55%;background:linear-gradient(180deg,#60A5FA,#1753D4);opacity:.35"></div>
+              <div class="bc-bar" style="height:45%;background:linear-gradient(180deg,#60A5FA,#1753D4);opacity:.35"></div>
+              <div class="bc-bar" style="height:35%;background:linear-gradient(180deg,#60A5FA,#1753D4);opacity:.35"></div>
+              <div class="bc-bar" style="height:20%;background:linear-gradient(180deg,#60A5FA,#1753D4);opacity:.35"></div>
+              <div class="bc-bar" style="height:15%;background:linear-gradient(180deg,#60A5FA,#1753D4);opacity:.35"></div>
+            </div>
+            <div class="bc-labels"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ BLOOD INVENTORY ══════════ -->
+  <div class="page" id="p-inventory">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:20px">
+      <div><div class="sec-title">Blood Inventory</div><div class="sec-sub">Manage blood stock levels, units and expiry dates</div></div>
+      <button class="btn btn-blue" onclick="openModal('modal-stock')">➕ Add Blood Stock</button>
+    </div>
+
+    <!-- 8 blood group cards -->
+    <div class="inv-cards">
+      <div class="inv-card">
+        <div style="position:absolute;top:0;right:0;width:0;height:0;border-style:solid;border-width:0 40px 40px 0;border-color:transparent var(--green-bg) transparent transparent"></div>
+        <div class="inv-group-big">O+</div>
+        <div class="inv-units-big" style="color:var(--red)">25</div>
+        <div class="inv-lbl">Units Available</div>
+        <div class="inv-expiry">Expires: 10 Jul 2026</div>
+        <div style="margin-top:10px"><span class="badge ok">✓ Adequate</span></div>
+      </div>
+      <div class="inv-card">
+        <div style="position:absolute;top:0;right:0;width:0;height:0;border-style:solid;border-width:0 40px 40px 0;border-color:transparent var(--green-bg) transparent transparent"></div>
+        <div class="inv-group-big">A+</div>
+        <div class="inv-units-big" style="color:var(--blue)">18</div>
+        <div class="inv-lbl">Units Available</div>
+        <div class="inv-expiry">Expires: 12 Jul 2026</div>
+        <div style="margin-top:10px"><span class="badge ok">✓ Adequate</span></div>
+      </div>
+      <div class="inv-card">
+        <div style="position:absolute;top:0;right:0;width:0;height:0;border-style:solid;border-width:0 40px 40px 0;border-color:transparent var(--amber-bg) transparent transparent"></div>
+        <div class="inv-group-big">B+</div>
+        <div class="inv-units-big" style="color:var(--amber)">15</div>
+        <div class="inv-lbl">Units Available</div>
+        <div class="inv-expiry">Expires: 15 Jul 2026</div>
+        <div style="margin-top:10px"><span class="badge warn">⚠ Low</span></div>
+      </div>
+      <div class="inv-card">
+        <div style="position:absolute;top:0;right:0;width:0;height:0;border-style:solid;border-width:0 40px 40px 0;border-color:transparent var(--amber-bg) transparent transparent"></div>
+        <div class="inv-group-big">AB+</div>
+        <div class="inv-units-big" style="color:var(--purple)">10</div>
+        <div class="inv-lbl">Units Available</div>
+        <div class="inv-expiry">Expires: 20 Jul 2026</div>
+        <div style="margin-top:10px"><span class="badge warn">⚠ Low</span></div>
+      </div>
+      <div class="inv-card">
+        <div style="position:absolute;top:0;right:0;width:0;height:0;border-style:solid;border-width:0 40px 40px 0;border-color:transparent #FFE4E6 transparent transparent"></div>
+        <div class="inv-group-big">O−</div>
+        <div class="inv-units-big" style="color:var(--red)">2</div>
+        <div class="inv-lbl">Units Available</div>
+        <div class="inv-expiry">Expires: 22 Jul 2026</div>
+        <div style="margin-top:10px"><span class="badge red">🚨 Critical</span></div>
+      </div>
+      <div class="inv-card">
+        <div style="position:absolute;top:0;right:0;width:0;height:0;border-style:solid;border-width:0 40px 40px 0;border-color:transparent var(--amber-bg) transparent transparent"></div>
+        <div class="inv-group-big">A−</div>
+        <div class="inv-units-big" style="color:var(--amber)">6</div>
+        <div class="inv-lbl">Units Available</div>
+        <div class="inv-expiry">Expires: 18 Jul 2026</div>
+        <div style="margin-top:10px"><span class="badge warn">⚠ Low</span></div>
+      </div>
+      <div class="inv-card">
+        <div style="position:absolute;top:0;right:0;width:0;height:0;border-style:solid;border-width:0 40px 40px 0;border-color:transparent var(--amber-bg) transparent transparent"></div>
+        <div class="inv-group-big">B−</div>
+        <div class="inv-units-big" style="color:var(--amber)">6</div>
+        <div class="inv-lbl">Units Available</div>
+        <div class="inv-expiry">Expires: 25 Jul 2026</div>
+        <div style="margin-top:10px"><span class="badge warn">⚠ Low</span></div>
+      </div>
+      <div class="inv-card">
+        <div style="position:absolute;top:0;right:0;width:0;height:0;border-style:solid;border-width:0 40px 40px 0;border-color:transparent #FFE4E6 transparent transparent"></div>
+        <div class="inv-group-big">AB−</div>
+        <div class="inv-units-big" style="color:var(--red)">1</div>
+        <div class="inv-lbl">Units Available</div>
+        <div class="inv-expiry">Expires: 25 Jul 2026</div>
+        <div style="margin-top:10px"><span class="badge red">🚨 Critical</span></div>
+      </div>
+    </div>
+
+    <!-- Full table -->
+    <div class="card">
+      <div class="card-head"><h3>Inventory Log</h3><span style="font-size:12px;color:var(--text-3)">8 blood groups</span></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Blood Group</th><th>Units Available</th><th>Expiry Date</th><th>Last Updated</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td><strong style="color:var(--red)">O+</strong></td><td><strong>25</strong></td><td class="mono">10 Jul 2026</td><td class="mono">01 Jun 2026</td><td><span class="badge ok">Adequate</span></td><td><span class="tbl-icon">✏️</span><span class="tbl-icon">🗑️</span></td></tr>
+            <tr><td><strong style="color:var(--blue)">A+</strong></td><td><strong>18</strong></td><td class="mono">12 Jul 2026</td><td class="mono">01 Jun 2026</td><td><span class="badge ok">Adequate</span></td><td><span class="tbl-icon">✏️</span><span class="tbl-icon">🗑️</span></td></tr>
+            <tr><td><strong style="color:var(--green)">B+</strong></td><td><strong>15</strong></td><td class="mono">15 Jul 2026</td><td class="mono">28 May 2026</td><td><span class="badge warn">Low</span></td><td><span class="tbl-icon">✏️</span><span class="tbl-icon">🗑️</span></td></tr>
+            <tr><td><strong style="color:var(--purple)">AB+</strong></td><td><strong>10</strong></td><td class="mono">20 Jul 2026</td><td class="mono">25 May 2026</td><td><span class="badge warn">Low</span></td><td><span class="tbl-icon">✏️</span><span class="tbl-icon">🗑️</span></td></tr>
+            <tr><td><strong style="color:var(--red)">O−</strong></td><td><strong>2</strong></td><td class="mono">22 Jul 2026</td><td class="mono">20 May 2026</td><td><span class="badge red">Critical</span></td><td><span class="tbl-icon">✏️</span><span class="tbl-icon">🗑️</span></td></tr>
+            <tr><td><strong style="color:var(--amber)">A−</strong></td><td><strong>6</strong></td><td class="mono">18 Jul 2026</td><td class="mono">18 May 2026</td><td><span class="badge warn">Low</span></td><td><span class="tbl-icon">✏️</span><span class="tbl-icon">🗑️</span></td></tr>
+            <tr><td><strong style="color:var(--amber)">B−</strong></td><td><strong>6</strong></td><td class="mono">25 Jul 2026</td><td class="mono">15 May 2026</td><td><span class="badge warn">Low</span></td><td><span class="tbl-icon">✏️</span><span class="tbl-icon">🗑️</span></td></tr>
+            <tr><td><strong style="color:var(--red)">AB−</strong></td><td><strong>1</strong></td><td class="mono">25 Jul 2026</td><td class="mono">10 May 2026</td><td><span class="badge red">Critical</span></td><td><span class="tbl-icon">✏️</span><span class="tbl-icon">🗑️</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ BLOOD REQUESTS ══════════ -->
+  <div class="page" id="p-requests">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:20px">
+      <div><div class="sec-title">Blood Requests</div><div class="sec-sub">Manage incoming blood requests from partner hospitals</div></div>
+      <button class="btn btn-blue" onclick="openModal('modal-request')">📋 New Request</button>
+    </div>
+
+    <div class="req-tabs">
+      <div class="req-tab active" onclick="switchTab(this)">All (10)</div>
+      <div class="req-tab" onclick="switchTab(this)">Pending (5)</div>
+      <div class="req-tab" onclick="switchTab(this)">Approved (3)</div>
+      <div class="req-tab" onclick="switchTab(this)">Completed (2)</div>
+    </div>
+
+    <div class="card">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Hospital</th><th>Blood Group</th><th>Units</th><th>Priority</th><th>Requested Date</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td><strong>City Hospital</strong></td><td><strong style="color:var(--red)">O+</strong></td><td>10</td><td><span class="badge high">🔴 High</span></td><td class="mono">05 Jun 2026</td><td><span class="badge pending">Pending</span></td><td><div style="display:flex;gap:5px"><button class="btn btn-green btn-xs">✓ Approve</button><button class="btn btn-ghost btn-xs" style="color:var(--red);border-color:var(--red-border)">✕ Reject</button></div></td></tr>
+            <tr><td><strong>Red Cross Hospital</strong></td><td><strong style="color:var(--red)">A+</strong></td><td>12</td><td><span class="badge medium">🟡 Medium</span></td><td class="mono">04 Jun 2026</td><td><span class="badge approved">Approved</span></td><td><button class="btn btn-ghost btn-xs">View</button></td></tr>
+            <tr><td><strong>Life Care Hospital</strong></td><td><strong style="color:var(--red)">B+</strong></td><td>6</td><td><span class="badge high">🔴 High</span></td><td class="mono">04 Jun 2026</td><td><span class="badge approved">Approved</span></td><td><button class="btn btn-ghost btn-xs">View</button></td></tr>
+            <tr><td><strong>Sunshine Hospital</strong></td><td><strong style="color:var(--red)">AB+</strong></td><td>4</td><td><span class="badge low">🟢 Low</span></td><td class="mono">03 Jun 2026</td><td><span class="badge completed">Completed</span></td><td><button class="btn btn-ghost btn-xs">View</button></td></tr>
+            <tr><td><strong>Green Hospital</strong></td><td><strong style="color:var(--red)">O−</strong></td><td>8</td><td><span class="badge medium">🟡 Medium</span></td><td class="mono">03 Jun 2026</td><td><span class="badge pending">Pending</span></td><td><div style="display:flex;gap:5px"><button class="btn btn-green btn-xs">✓ Approve</button><button class="btn btn-ghost btn-xs" style="color:var(--red);border-color:var(--red-border)">✕ Reject</button></div></td></tr>
+            <tr><td><strong>Metro Hospital</strong></td><td><strong style="color:var(--red)">B−</strong></td><td>5</td><td><span class="badge high">🔴 High</span></td><td class="mono">02 Jun 2026</td><td><span class="badge pending">Pending</span></td><td><div style="display:flex;gap:5px"><button class="btn btn-green btn-xs">✓ Approve</button><button class="btn btn-ghost btn-xs" style="color:var(--red);border-color:var(--red-border)">✕ Reject</button></div></td></tr>
+            <tr><td><strong>Apollo Clinic</strong></td><td><strong style="color:var(--red)">A−</strong></td><td>3</td><td><span class="badge low">🟢 Low</span></td><td class="mono">01 Jun 2026</td><td><span class="badge approved">Approved</span></td><td><button class="btn btn-ghost btn-xs">View</button></td></tr>
+            <tr><td><strong>Care Hospital</strong></td><td><strong style="color:var(--red)">AB−</strong></td><td>2</td><td><span class="badge high">🔴 High</span></td><td class="mono">31 May 2026</td><td><span class="badge pending">Pending</span></td><td><div style="display:flex;gap:5px"><button class="btn btn-green btn-xs">✓ Approve</button><button class="btn btn-ghost btn-xs" style="color:var(--red);border-color:var(--red-border)">✕ Reject</button></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ DONORS ══════════ -->
+  <div class="page" id="p-donors">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:20px">
+      <div><div class="sec-title">Registered Donors</div><div class="sec-sub">View and manage donors associated with City Hospital</div></div>
+      <div style="display:flex;gap:8px">
+        <input type="text" placeholder="🔍  Search donors..." style="padding:9px 14px;border:1.5px solid var(--border);border-radius:var(--r-sm);font-size:13px;font-family:'Space Grotesk',sans-serif;background:var(--white);outline:none;width:220px" onfocus="this.style.borderColor='var(--blue)'" onblur="this.style.borderColor='var(--border)'">
+        <button class="btn btn-ghost">Filter ▾</button>
+      </div>
+    </div>
+
+    <!-- Stats row -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px">
+      <div class="card" style="padding:16px 18px">
+        <div style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">Total Donors</div>
+        <div style="font-family:'Sora',sans-serif;font-size:28px;font-weight:800;color:var(--text)">520</div>
+        <span class="badge ok" style="margin-top:6px">↑ +12 this month</span>
+      </div>
+      <div class="card" style="padding:16px 18px">
+        <div style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">Eligible Now</div>
+        <div style="font-family:'Sora',sans-serif;font-size:28px;font-weight:800;color:var(--green)">342</div>
+        <span class="badge ok" style="margin-top:6px">65.8% of donors</span>
+      </div>
+      <div class="card" style="padding:16px 18px">
+        <div style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">Not Eligible</div>
+        <div style="font-family:'Sora',sans-serif;font-size:28px;font-weight:800;color:var(--amber)">178</div>
+        <span class="badge warn" style="margin-top:6px">Cooldown period</span>
+      </div>
+      <div class="card" style="padding:16px 18px">
+        <div style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">New This Month</div>
+        <div style="font-family:'Sora',sans-serif;font-size:28px;font-weight:800;color:var(--blue)">12</div>
+        <span class="badge info" style="margin-top:6px">Registered</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Donor</th><th>Blood Group</th><th>Age</th><th>Phone</th><th>Last Donation</th><th>Eligibility</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td><div style="display:flex;align-items:center;gap:9px"><div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--red),var(--red-dark));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff">RD</div><div><div style="font-weight:700;font-size:13px">Rahul Donor</div><div style="font-size:11px;color:var(--text-3)">rahuldonor@email.com</div></div></div></td><td><strong style="color:var(--red)">O+</strong></td><td>28</td><td class="mono">+91 98765 43210</td><td class="mono">20 Apr 2025</td><td><span class="badge ok">✅ Eligible</span></td><td><button class="btn btn-ghost btn-xs">View</button></td></tr>
+            <tr><td><div style="display:flex;align-items:center;gap:9px"><div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--blue-dark));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff">PS</div><div><div style="font-weight:700;font-size:13px">Priya Sharma</div><div style="font-size:11px;color:var(--text-3)">priya.sharma@email.com</div></div></div></td><td><strong style="color:var(--blue)">A+</strong></td><td>25</td><td class="mono">+91 87654 32109</td><td class="mono">15 Mar 2025</td><td><span class="badge ok">✅ Eligible</span></td><td><button class="btn btn-ghost btn-xs">View</button></td></tr>
+            <tr><td><div style="display:flex;align-items:center;gap:9px"><div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--green),#0A7D47);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff">AK</div><div><div style="font-weight:700;font-size:13px">Amit Kumar</div><div style="font-size:11px;color:var(--text-3)">amit.kumar@email.com</div></div></div></td><td><strong style="color:var(--green)">B+</strong></td><td>32</td><td class="mono">+91 76543 21098</td><td class="mono">10 May 2025</td><td><span class="badge warn">⏳ Cooling down</span></td><td><button class="btn btn-ghost btn-xs">View</button></td></tr>
+            <tr><td><div style="display:flex;align-items:center;gap:9px"><div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--purple),#5B21B6);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff">MN</div><div><div style="font-weight:700;font-size:13px">Meera Nair</div><div style="font-size:11px;color:var(--text-3)">meera.nair@email.com</div></div></div></td><td><strong style="color:var(--purple)">AB+</strong></td><td>29</td><td class="mono">+91 65432 10987</td><td class="mono">01 Feb 2025</td><td><span class="badge ok">✅ Eligible</span></td><td><button class="btn btn-ghost btn-xs">View</button></td></tr>
+            <tr><td><div style="display:flex;align-items:center;gap:9px"><div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--amber),#B45309);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff">SV</div><div><div style="font-weight:700;font-size:13px">Suresh Verma</div><div style="font-size:11px;color:var(--text-3)">suresh.verma@email.com</div></div></div></td><td><strong style="color:var(--amber)">O−</strong></td><td>35</td><td class="mono">+91 54321 09876</td><td class="mono">05 Apr 2025</td><td><span class="badge ok">✅ Eligible</span></td><td><button class="btn btn-ghost btn-xs">View</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ APPOINTMENTS ══════════ -->
+  <div class="page" id="p-appointments">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:20px">
+      <div><div class="sec-title">Appointments</div><div class="sec-sub">Scheduled blood donation appointments at City Hospital</div></div>
+      <button class="btn btn-blue">📅 Add Appointment</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px">
+      <div class="card" style="padding:16px 18px;border-left:4px solid var(--blue)"><div style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.8px">Today</div><div style="font-family:'Sora',sans-serif;font-size:28px;font-weight:800;color:var(--blue)">7</div><div style="font-size:12px;color:var(--text-3)">Appointments scheduled</div></div>
+      <div class="card" style="padding:16px 18px;border-left:4px solid var(--green)"><div style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.8px">Confirmed</div><div style="font-family:'Sora',sans-serif;font-size:28px;font-weight:800;color:var(--green)">5</div><div style="font-size:12px;color:var(--text-3)">Ready to proceed</div></div>
+      <div class="card" style="padding:16px 18px;border-left:4px solid var(--amber)"><div style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.8px">Pending</div><div style="font-family:'Sora',sans-serif;font-size:28px;font-weight:800;color:var(--amber)">2</div><div style="font-size:12px;color:var(--text-3)">Awaiting confirmation</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3>Today's Appointments — 7 Jun 2026</h3></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Donor Name</th><th>Blood Group</th><th>Time</th><th>Doctor</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Rahul Donor</strong></td><td><strong style="color:var(--red)">O+</strong></td><td class="mono">10:00 AM</td><td>Dr. Priya Sharma</td><td><span class="badge ok">✓ Confirmed</span></td><td><div style="display:flex;gap:5px"><button class="btn btn-green btn-xs">✓ Complete</button><button class="btn btn-ghost btn-xs">View</button></div></td></tr>
+            <tr><td><strong>Priya Sharma</strong></td><td><strong style="color:var(--blue)">A+</strong></td><td class="mono">10:30 AM</td><td>Dr. Rajan Verma</td><td><span class="badge ok">✓ Confirmed</span></td><td><div style="display:flex;gap:5px"><button class="btn btn-green btn-xs">✓ Complete</button><button class="btn btn-ghost btn-xs">View</button></div></td></tr>
+            <tr><td><strong>Amit Kumar</strong></td><td><strong style="color:var(--green)">B+</strong></td><td class="mono">11:00 AM</td><td>Dr. Meera Nair</td><td><span class="badge warn">⏳ Pending</span></td><td><div style="display:flex;gap:5px"><button class="btn btn-blue btn-xs">Confirm</button><button class="btn btn-ghost btn-xs">Cancel</button></div></td></tr>
+            <tr><td><strong>Meera Nair</strong></td><td><strong style="color:var(--purple)">AB+</strong></td><td class="mono">02:00 PM</td><td>Dr. Priya Sharma</td><td><span class="badge ok">✓ Confirmed</span></td><td><div style="display:flex;gap:5px"><button class="btn btn-green btn-xs">✓ Complete</button><button class="btn btn-ghost btn-xs">View</button></div></td></tr>
+            <tr><td><strong>Suresh Verma</strong></td><td><strong style="color:var(--amber)">O−</strong></td><td class="mono">03:00 PM</td><td>Dr. Rajan Verma</td><td><span class="badge warn">⏳ Pending</span></td><td><div style="display:flex;gap:5px"><button class="btn btn-blue btn-xs">Confirm</button><button class="btn btn-ghost btn-xs">Cancel</button></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ REPORTS ══════════ -->
+  <div class="page" id="p-reports">
+    <div class="sec-title">Analytics & Reports</div>
+    <div class="sec-sub">Comprehensive donation and blood bank performance reports</div>
+
+    <!-- Summary stats -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px">
+      <div class="stat"><div class="stat-ico" style="background:var(--blue-bg)">🩸</div><div class="stat-val">1,280</div><div class="stat-lbl">Total Donations</div><div class="stat-sub" style="background:var(--green-bg);color:var(--green)">↑ All time</div></div>
+      <div class="stat"><div class="stat-ico" style="background:var(--green-bg)">👥</div><div class="stat-val">520</div><div class="stat-lbl">Registered Donors</div><div class="stat-sub" style="background:var(--blue-bg);color:var(--blue)">↑ +12 month</div></div>
+      <div class="stat"><div class="stat-ico" style="background:var(--amber-bg)">📋</div><div class="stat-val">156</div><div class="stat-lbl">Requests Fulfilled</div><div class="stat-sub" style="background:var(--green-bg);color:var(--green)">92% rate</div></div>
+      <div class="stat"><div class="stat-ico" style="background:#FFE4E6)">🏥</div><div class="stat-ico" style="background:var(--red-faint)">🏥</div><div class="stat-val">22</div><div class="stat-lbl">Partner Hospitals</div><div class="stat-sub" style="background:var(--green-bg);color:var(--green)">Active network</div></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:18px;margin-bottom:18px">
+      <!-- Donations overview chart -->
+      <div class="card">
+        <div class="card-head"><h3>📈 Donations Overview (This Year)</h3><span style="font-size:12px;color:var(--text-3)">Jan–Jun 2026</span></div>
+        <div class="card-body">
+          <div style="display:flex;align-items:flex-end;gap:8px;height:120px;margin-bottom:8px">
+            <div style="flex:1;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#60A5FA,#1753D4)" title="Jan: 85"></div>
+            <div style="flex:1;height:50%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#60A5FA,#1753D4)" title="Feb: 62"></div>
+            <div style="flex:1;height:72%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#60A5FA,#1753D4)" title="Mar: 98"></div>
+            <div style="flex:1;height:88%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#60A5FA,#1753D4)" title="Apr: 110"></div>
+            <div style="flex:1;height:68%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#60A5FA,#1753D4)" title="May: 88"></div>
+            <div style="flex:1;height:92%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#60A5FA,#1753D4)" title="Jun: 115"></div>
+            <div style="flex:1;height:40%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#CBD5E0,#9AA5B4);opacity:.5"></div>
+            <div style="flex:1;height:30%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#CBD5E0,#9AA5B4);opacity:.5"></div>
+            <div style="flex:1;height:25%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#CBD5E0,#9AA5B4);opacity:.5"></div>
+            <div style="flex:1;height:20%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#CBD5E0,#9AA5B4);opacity:.5"></div>
+            <div style="flex:1;height:15%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#CBD5E0,#9AA5B4);opacity:.5"></div>
+            <div style="flex:1;height:12%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#CBD5E0,#9AA5B4);opacity:.5"></div>
+          </div>
+          <div style="display:flex;gap:8px;"><span style="flex:1;text-align:center;font-size:9px;color:var(--text-3)">Jan</span><span style="flex:1;text-align:center;font-size:9px;color:var(--text-3)">Feb</span><span style="flex:1;text-align:center;font-size:9px;color:var(--text-3)">Mar</span><span style="flex:1;text-align:center;font-size:9px;color:var(--text-3)">Apr</span><span style="flex:1;text-align:center;font-size:9px;color:var(--text-3)">May</span><span style="flex:1;text-align:center;font-size:9px;color:var(--text-3)">Jun</span><span style="flex:1;text-align:center;font-size:9px;color:var(--text-3)">Jul</span><span style="flex:1;text-align:center;font-size:9px;color:var(--text-3)">Aug</span><span style="flex:1;text-align:center;font-size:9px;color:var(--text-3)">Sep</span><span style="flex:1;text-align:center;font-size:9px;color:var(--text-3)">Oct</span><span style="flex:1;text-align:center;font-size:9px;color:var(--text-3)">Nov</span><span style="flex:1;text-align:center;font-size:9px;color:var(--text-3)">Dec</span></div>
+        </div>
+      </div>
+
+      <!-- Blood Group Distribution -->
+      <div class="card">
+        <div class="card-head"><h3>🩸 Blood Group Distribution</h3></div>
+        <div class="card-body">
+          <div style="display:flex;gap:12px;align-items:center">
+            <svg class="donut-svg" width="100" height="100" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#EEF2F7" stroke-width="14"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#C01522" stroke-width="14" stroke-dasharray="60 179" stroke-dashoffset="0"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#1753D4" stroke-width="14" stroke-dasharray="45 179" stroke-dashoffset="-60"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#0D9E5A" stroke-width="14" stroke-dasharray="37 179" stroke-dashoffset="-105"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#6D28D9" stroke-width="14" stroke-dasharray="25 179" stroke-dashoffset="-142"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#D08B00" stroke-width="14" stroke-dasharray="12 179" stroke-dashoffset="-167"/>
+            </svg>
+            <div style="flex:1">
+              <div class="legend-row"><div class="legend-dot" style="background:#C01522"></div><span style="flex:1;font-size:12px;font-weight:600">O+</span><span style="font-size:12px;color:var(--text-3)">34%</span></div>
+              <div class="legend-row"><div class="legend-dot" style="background:#1753D4"></div><span style="flex:1;font-size:12px;font-weight:600">A+</span><span style="font-size:12px;color:var(--text-3)">25%</span></div>
+              <div class="legend-row"><div class="legend-dot" style="background:#0D9E5A"></div><span style="flex:1;font-size:12px;font-weight:600">B+</span><span style="font-size:12px;color:var(--text-3)">21%</span></div>
+              <div class="legend-row"><div class="legend-dot" style="background:#6D28D9"></div><span style="flex:1;font-size:12px;font-weight:600">AB+</span><span style="font-size:12px;color:var(--text-3)">14%</span></div>
+              <div class="legend-row"><div class="legend-dot" style="background:#D08B00"></div><span style="flex:1;font-size:12px;font-weight:600">Others</span><span style="font-size:12px;color:var(--text-3)">6%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Report download cards -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+      <div class="card" style="padding:20px;text-align:center;cursor:pointer;transition:all .2s" onmouseenter="this.style.boxShadow='var(--shadow-md)';this.style.transform='translateY(-2px)'" onmouseleave="this.style.boxShadow='';this.style.transform=''">
+        <div style="font-size:32px;margin-bottom:10px">📄</div>
+        <div style="font-family:'Sora',sans-serif;font-size:14px;font-weight:700;margin-bottom:4px">Monthly Report</div>
+        <div style="font-size:12px;color:var(--text-3);margin-bottom:12px">Complete June 2026 summary</div>
+        <button class="btn btn-blue btn-sm">⬇ Download PDF</button>
+      </div>
+      <div class="card" style="padding:20px;text-align:center;cursor:pointer;transition:all .2s" onmouseenter="this.style.boxShadow='var(--shadow-md)';this.style.transform='translateY(-2px)'" onmouseleave="this.style.boxShadow='';this.style.transform=''">
+        <div style="font-size:32px;margin-bottom:10px">📊</div>
+        <div style="font-family:'Sora',sans-serif;font-size:14px;font-weight:700;margin-bottom:4px">Inventory Report</div>
+        <div style="font-size:12px;color:var(--text-3);margin-bottom:12px">Stock levels and expiry analysis</div>
+        <button class="btn btn-blue btn-sm">⬇ Download PDF</button>
+      </div>
+      <div class="card" style="padding:20px;text-align:center;cursor:pointer;transition:all .2s" onmouseenter="this.style.boxShadow='var(--shadow-md)';this.style.transform='translateY(-2px)'" onmouseleave="this.style.boxShadow='';this.style.transform=''">
+        <div style="font-size:32px;margin-bottom:10px">👥</div>
+        <div style="font-family:'Sora',sans-serif;font-size:14px;font-weight:700;margin-bottom:4px">Donor Report</div>
+        <div style="font-size:12px;color:var(--text-3);margin-bottom:12px">Donor activity and eligibility stats</div>
+        <button class="btn btn-blue btn-sm">⬇ Download PDF</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- Bottom Nav -->
+<nav class="bottom-nav">
+  <div class="bn-items">
+    <div class="bn-item active" onclick="go('dashboard',this,'bn')"><div class="bn-ico">🏠</div>Home</div>
+    <div class="bn-item" onclick="go('inventory',this,'bn')"><div class="bn-ico">🧪</div>Inventory</div>
+    <div class="bn-item" onclick="go('requests',this,'bn')"><div class="bn-ico">📋</div>Requests</div>
+    <div class="bn-item" onclick="go('donors',this,'bn')"><div class="bn-ico">👥</div>Donors</div>
+    <div class="bn-item" onclick="go('reports',this,'bn')"><div class="bn-ico">📊</div>Reports</div>
+  </div>
+</nav>
+
+<!-- MODAL: Add Blood Stock -->
+<div class="overlay" id="modal-stock">
+  <div class="modal">
+    <div class="modal-head"><h3>🧪 Add Blood Stock</h3><button class="close-btn" onclick="closeModal('modal-stock')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="fg"><label>Blood Group</label><select><option>— Select —</option><option>O+</option><option>O−</option><option>A+</option><option>A−</option><option>B+</option><option>B−</option><option>AB+</option><option>AB−</option></select></div>
+        <div class="fg"><label>Units to Add</label><input type="number" placeholder="e.g. 10"></div>
+        <div class="fg"><label>Expiry Date</label><input type="date"></div>
+        <div class="fg"><label>Source / Donor Batch</label><input type="text" placeholder="e.g. Batch #2024-06"></div>
+        <div class="fg full"><label>Notes (optional)</label><input type="text" placeholder="Any remarks about this stock..."></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-stock')">Cancel</button>
+      <button class="btn btn-blue btn-sm" onclick="closeModal('modal-stock')">💾 Add Stock</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: New Blood Request -->
+<div class="overlay" id="modal-request">
+  <div class="modal">
+    <div class="modal-head"><h3>📋 New Blood Request</h3><button class="close-btn" onclick="closeModal('modal-request')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="fg full"><label>Requesting Hospital</label><select><option>— Select Hospital —</option><option>City Hospital</option><option>Red Cross Hospital</option><option>Life Care Hospital</option><option>Sunshine Medical Center</option><option>Green Hospital</option></select></div>
+        <div class="fg"><label>Blood Group</label><select><option>— Select —</option><option>O+</option><option>O−</option><option>A+</option><option>A−</option><option>B+</option><option>B−</option><option>AB+</option><option>AB−</option></select></div>
+        <div class="fg"><label>Units Required</label><input type="number" placeholder="e.g. 5"></div>
+        <div class="fg"><label>Priority Level</label><select><option>Low</option><option>Medium</option><option>High</option></select></div>
+        <div class="fg"><label>Required By Date</label><input type="date"></div>
+        <div class="fg full"><label>Reason / Notes</label><input type="text" placeholder="Reason for blood request..."></div>
+      </div>
+      <div style="background:var(--blue-bg);border-radius:9px;padding:11px 13px;margin-top:12px;font-size:12.5px;color:var(--blue)">
+        ℹ️ Requests marked <strong>High</strong> priority will trigger immediate notifications to all available donors.
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-request')">Cancel</button>
+      <button class="btn btn-blue btn-sm" onclick="closeModal('modal-request')">📤 Submit Request</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const pageMap = { dashboard:'Dashboard', inventory:'Blood Inventory', requests:'Blood Requests', donors:'Donors', appointments:'Appointments', reports:'Analytics & Reports' };
+
+function go(id, el, type) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const pg = document.getElementById('p-' + id);
+  if (pg) pg.classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(n => {
+    if (n.getAttribute('onclick') && n.getAttribute('onclick').includes("'"+id+"'")) n.classList.add('active');
+  });
+  if (type === 'bn') {
+    document.querySelectorAll('.bn-item').forEach(b => b.classList.remove('active'));
+    if (el) el.classList.add('active');
+  }
+  document.getElementById('page-heading').textContent = pageMap[id] || id;
+  closeSidebar();
+}
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.overlay').forEach(o => { o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); }); });
+function switchTab(el) { el.closest('.req-tabs').querySelectorAll('.req-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); }
+function openSidebar() { document.getElementById('sidebar').classList.add('open'); document.getElementById('backdrop').classList.add('open'); }
+function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('backdrop').classList.remove('open'); }
+</script>
+</body>
+</html>
+
